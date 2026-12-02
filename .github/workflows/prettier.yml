@@ -4,23 +4,23 @@ on: [pull_request]
 
 env:
   FORCE_COLOR: 2
-  NODE: 18
 
 jobs:
   linting:
     runs-on: ubuntu-latest
     name: Checking lint on HTML, CSS and JS files
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: "${{ env.NODE }}"
+          node-version: 24
           cache: npm
 
       - name: Install npm dependencies
-        run: npm install --dev
+        run: npm ci
 
-      - name: Lint multiple file extensions
-        run: ./.husky/prettier.sh
+      # Same command as `just fmt-check` and the pre-push hook
+      - name: Check formatting
+        run: npm run format:check

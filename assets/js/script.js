@@ -107,13 +107,13 @@ for (const element of testimonialsItem) {
     modalImg.src = this.querySelector("[data-testimonials-avatar]").src;
     modalImg.alt = this.querySelector("[data-testimonials-avatar]").alt;
     modalTitle.innerHTML = this.querySelector(
-      "[data-testimonials-title]"
+      "[data-testimonials-title]",
     ).innerHTML;
     modalText.innerHTML = this.querySelector(
-      "[data-testimonials-text]"
+      "[data-testimonials-text]",
     ).innerHTML;
     modalDate.innerHTML = this.querySelector(
-      "[data-testimonials-date]"
+      "[data-testimonials-date]",
     ).innerHTML;
     testimonialsModalFunc();
   });

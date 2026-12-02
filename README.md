@@ -8,15 +8,17 @@ You can reach me via [LinkedIn](https://www.linkedin.com/in/matheusjardimb/).
 
 ## Editing this page
 
-This project is a plain HTML page, so there's no complex setup in order to 'run' in. However, you may find it useful to
-activate the git's pre-commit hook since it will be run in the CI validation too.
-
-Run the following command to set it up (note that CI uses node v18.16.0):
+This project is a plain HTML page, so there's no build step. Common commands live in the
+[justfile](justfile) (install [just](https://github.com/casey/just), then run `just` to list them).
 
 ```bash
-npm install
-npm run prepare
+just setup   # npm ci + enable the git hooks in .githooks/
+just serve   # preview at http://localhost:8000
+just fmt     # format with prettier
+just check   # what CI checks (pre-push runs this)
 ```
+
+The pre-commit hook checks formatting of staged files; the pre-push hook runs `just check`.
 
 ## License
 

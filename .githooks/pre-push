@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Same checks as CI, plus things GitHub would reject outright.
+exec just check

@@ -1,9 +1,9 @@
 {
   "devDependencies": {
-    "husky": "8.0.3",
-    "prettier": "2.8.3"
+    "prettier": "3.10.1"
   },
   "scripts": {
-    "prepare": "husky install"
+    "format": "prettier --write \"**/*.{html,css,js,md,yml,json}\"",
+    "format:check": "prettier --check \"**/*.{html,css,js,md,yml,json}\""
   }
 }

@@ -14,4 +14,4 @@ jobs:
     name: Check for dependencies without specific version
     steps:
       - uses: actions/checkout@v4
-      - uses: matheusjardimb/dependencies-checker@latest
+      - uses: matheusjardimb/dependencies-checker@v1.1.3

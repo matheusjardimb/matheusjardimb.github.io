@@ -1,6 +1,6 @@
 """Build every favicon raster from the master SVG.
 
-Usage: python3 scripts/favicon.py [assets/images/favicon.svg]   (needs cairosvg + Pillow)
+Usage: python3 scripts/favicon.py [site/assets/images/favicon.svg]   (needs cairosvg + Pillow)
 
 The master SVG is a 512x512 viewBox with one <rect> (the tile) and one <path> (the "M",
 Fraunces opsz 9 / wght 700 converted to outlines, so it renders without the web font).
@@ -22,7 +22,8 @@ import cairosvg
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-IMG = ROOT / "assets/images"
+SITE = ROOT / "site"
+IMG = SITE / "assets/images"
 
 src = Path(sys.argv[1] if len(sys.argv) > 1 else IMG / "favicon.svg").read_text()
 tile = re.search(r'<rect[^>]*fill="([^"]+)"', src).group(1)
@@ -57,9 +58,9 @@ print("favicons:")
 ico_sizes = [16, 32, 48]
 ico_frames = [render(rounded, s) for s in ico_sizes]
 ico_frames[-1].save(
-    ROOT / "favicon.ico", sizes=[(s, s) for s in ico_sizes], append_images=ico_frames[:-1]
+    SITE / "favicon.ico", sizes=[(s, s) for s in ico_sizes], append_images=ico_frames[:-1]
 )
-print(f"  favicon.ico  {(ROOT / 'favicon.ico').stat().st_size} B")
+print(f"  favicon.ico  {(SITE / 'favicon.ico').stat().st_size} B")
 save(render(full_bleed, 180).convert("RGB"), IMG / "apple-touch-icon.png")
 save(render(rounded, 192), IMG / "icon-192.png")
 save(render(rounded, 512), IMG / "icon-512.png")

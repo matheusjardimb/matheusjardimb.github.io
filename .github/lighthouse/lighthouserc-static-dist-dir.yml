@@ -1,7 +1,6 @@
 ci:
   collect:
-    staticDistDir: "."
-    # Only audit the real page (not helper pages such as scripts/og-card.html)
+    staticDistDir: "./site"
     url: ["http://localhost/index.html"]
     numberOfRuns: 3
   assert:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check (or fix) the fallback text in index.html's live date spans.
+"""Check (or fix) the fallback text in site/index.html's live date spans.
 
 The page's JS overwrites these spans on load; the text inside them is what
 no-JS visitors and crawlers see. This recomputes each value exactly like the
@@ -51,7 +51,7 @@ def main():
     args = sys.argv[1:]
     fix = "--fix" in args
     paths = [a for a in args if a != "--fix"]
-    path = paths[0] if paths else "index.html"
+    path = paths[0] if paths else "site/index.html"
     today = date.today()
 
     html = open(path, encoding="utf-8").read()

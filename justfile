@@ -23,18 +23,18 @@ unhooks:
 # Everything CI checks, plus what GitHub would reject. Runs on pre-push.
 check: fmt-check conflicts big-files dates-check
 
-# Fail if the no-JS fallback dates in index.html are more than 3 months old (mirrors the CI check)
+# Fail if the no-JS fallback dates in site/index.html are more than 3 months old (mirrors the CI check)
 dates-check:
     python3 scripts/check_dates.py
 
-# Rewrite the no-JS fallback dates in index.html to today's values
+# Rewrite the no-JS fallback dates in site/index.html to today's values
 dates:
     python3 scripts/check_dates.py --fix
 
-# Serve the repo locally (needed: pages use /-rooted asset paths)
+# Serve site/ locally (needed: pages use /-rooted asset paths)
 serve port=port:
     @echo "site: http://localhost:{{port}}/"
-    python3 -m http.server {{port}}
+    python3 -m http.server {{port}} --directory site
 
 # Format every file with prettier
 fmt:
@@ -50,7 +50,7 @@ conflicts:
     @echo "No merge-conflict markers."
 
 # Rebuild the avatar frames from the raw photos, kept outside the repo (needs python3 + Pillow + numpy)
-avatar photos out="assets/images/avatar":
+avatar photos out="site/assets/images/avatar":
     python3 scripts/avatar.py {{photos}} {{out}}
 
 # Screenshot a page at desktop and mobile sizes (needs `just serve` running)
@@ -58,9 +58,9 @@ shot path="" port=port:
     google-chrome --headless=new --hide-scrollbars --window-size=1440,1000 --virtual-time-budget=4000 --screenshot=shot-desktop.png http://localhost:{{port}}/{{path}}
     google-chrome --headless=new --hide-scrollbars --window-size=390,1700 --virtual-time-budget=4000 --screenshot=shot-mobile.png http://localhost:{{port}}/{{path}}
 
-# Rebuild the social preview card (assets/images/og-card.png) from scripts/og-card.html
+# Rebuild the social preview card (site/assets/images/og-card.png) from scripts/og-card.html
 og:
-    google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 --screenshot="$PWD/assets/images/og-card.png" "file://$PWD/scripts/og-card.html"
+    google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 --screenshot="$PWD/site/assets/images/og-card.png" "file://$PWD/scripts/og-card.html"
 
 # Fail if the branch history has files GitHub would reject (> 100 MB)
 big-files:
@@ -72,6 +72,6 @@ big-files:
     fi
     echo "No files over 100 MB."
 
-# Rebuild favicon.ico and the PNG icons from assets/images/favicon.svg (needs python3 + cairosvg + Pillow)
+# Rebuild favicon.ico and the PNG icons from site/assets/images/favicon.svg (needs python3 + cairosvg + Pillow)
 favicon:
     python3 scripts/favicon.py

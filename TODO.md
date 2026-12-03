@@ -25,7 +25,7 @@
 - [ ] Add accessibility checks (Lighthouse a11y assertion or `pa11y-ci`)
 - [ ] `package.json`: add `"private": true` and `"engines"`; add `.nvmrc` and `.editorconfig`
 - [ ] `scripts/avatar.py`: add PEP 723 inline metadata (Pillow, numpy) so `uv run scripts/avatar.py` works; lint/format with `ruff`
-- [ ] Delete the leftover local `.husky/` folder
+- [x] Delete the leftover local `.husky/` folder
 - [ ] Squash the `wip` commit before merging `v2`; protect `main` (require CI); consider Conventional Commits
 
 ## 3. Performance & privacy

@@ -23,11 +23,10 @@ unhooks:
 # Everything CI checks, plus what GitHub would reject. Runs on pre-push.
 check: fmt-check conflicts big-files
 
-# Serve the repo locally (the v2 draft needs a server: it uses /-rooted paths)
+# Serve the repo locally (needed: pages use /-rooted asset paths)
 serve port=port:
-    @echo "current site: http://localhost:{{port}}/"
-    @echo "v2 draft:     http://localhost:{{port}}/v2/"
-    @echo "avatar test:  http://localhost:{{port}}/test/"
+    @echo "site:        http://localhost:{{port}}/"
+    @echo "avatar test: http://localhost:{{port}}/test/"
     python3 -m http.server {{port}}
 
 # Format every file with prettier
@@ -48,15 +47,9 @@ avatar photos out="assets/images/avatar":
     python3 scripts/avatar.py {{photos}} {{out}}
 
 # Screenshot a page at desktop and mobile sizes (needs `just serve` running)
-shot path="v2/" port=port:
+shot path="" port=port:
     google-chrome --headless=new --hide-scrollbars --window-size=1440,1000 --virtual-time-budget=4000 --screenshot=shot-desktop.png http://localhost:{{port}}/{{path}}
     google-chrome --headless=new --hide-scrollbars --window-size=390,1700 --virtual-time-budget=4000 --screenshot=shot-mobile.png http://localhost:{{port}}/{{path}}
-
-# Promote the v2 draft to the live homepage (keeps a backup of the old one)
-promote:
-    cp index.html index.old.html
-    cp v2/index.html index.html
-    @echo "v2 is now index.html (old page saved as index.old.html)"
 
 # Fail if the branch history has files GitHub would reject (> 100 MB)
 big-files:

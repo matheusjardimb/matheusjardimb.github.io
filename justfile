@@ -77,6 +77,10 @@ conflicts:
 avatar photos out="site/assets/images/avatar":
     uv run scripts/avatar.py {{photos}} {{out}}
 
+# Record the README demo GIF (.github/avatar.gif) from the real page (needs uv; first run: uvx playwright install chromium)
+avatar-gif:
+    uv run scripts/avatar_gif.py
+
 # Screenshot a page at desktop and mobile sizes (needs `just serve` running)
 shot path="" port=port:
     google-chrome --headless=new --hide-scrollbars --window-size=1440,1000 --virtual-time-budget=4000 --screenshot=shot-desktop.png http://localhost:{{port}}/{{path}}

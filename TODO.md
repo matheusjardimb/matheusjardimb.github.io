@@ -37,10 +37,10 @@
 
 ## 4. SEO & polish
 
-- [ ] Add JSON-LD `Person` structured data with `sameAs` (LinkedIn, GitHub, Stack Overflow)
-- [ ] Add `robots.txt`, `sitemap.xml` and a styled `404.html`
-- [ ] Mark `/test/` as `noindex` (or stop publishing it)
-- [ ] Add a print stylesheet (hide avatar/buttons/dialog, show link URLs) for "Save as PDF"
-- [ ] Add `:focus-visible` styles for `.btn` and `summary`; check contrast of the small orange section labels
-- [ ] Build the email address in JS instead of plain text in `data-copy`, to slow down scrapers
-- [ ] README: add a GIF of the avatar following the cursor, a CI badge, and a short "How the avatar works" section
+- [x] Add JSON-LD `Person` structured data with `sameAs` (LinkedIn, GitHub, Stack Overflow)
+- [x] Add `robots.txt`, `sitemap.xml` and a styled `404.html`
+- [x] Mark `/test/` as `noindex` (or stop publishing it): no longer published, only `site/` is deployed
+- [x] Add a print stylesheet (hide avatar/buttons/dialog, show link URLs) for "Save as PDF". Link URLs left out on purpose: the only ones are the Udemy certificates, and a saved PDF keeps them clickable
+- [x] Add `:focus-visible` styles for `.btn` and `summary`; check contrast of the small orange section labels (passes AA: 4.58:1 on the background, 4.84:1 on cards)
+- [x] Build the email address in JS instead of plain text in `data-copy`, to slow down scrapers
+- [x] README: add a GIF of the avatar following the cursor, a CI badge, and a short "How the avatar works" section

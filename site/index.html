@@ -308,6 +308,20 @@
         background: var(--accent);
         border-color: var(--accent);
       }
+      /* Keyboard focus only (not mouse clicks): a clear ring on anything interactive */
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .btn:focus-visible {
+        outline-offset: 2px;
+      }
+      .work summary:focus-visible {
+        border-radius: 6px;
+      }
 
       /* ---------- main column ---------- */
       main {
@@ -559,6 +573,92 @@
           animation: none;
         }
       }
+
+      /* ---------- print / "Save as PDF": a plain one-column resume ---------- */
+      .print-only {
+        display: none;
+      }
+      @media print {
+        @page {
+          margin: 16mm 14mm;
+        }
+        body {
+          background: #fff;
+          font-size: 11pt;
+        }
+        .layout {
+          display: block;
+          padding: 0;
+        }
+        .side {
+          position: static;
+          height: auto;
+          padding: 0 0 12pt;
+        }
+        #avatar,
+        .actions,
+        #toast,
+        #so-modal {
+          display: none;
+        }
+        .print-only {
+          display: block;
+        }
+        .role {
+          margin-bottom: 8pt;
+        }
+        main {
+          padding: 0;
+        }
+        section {
+          padding-bottom: 18pt;
+        }
+        .lead {
+          font-size: 1.35rem;
+        }
+        .work {
+          grid-template-columns: 1fr;
+          gap: 8pt;
+        }
+        .work details {
+          background: none;
+          padding: 8pt 12pt;
+          break-inside: avoid;
+        }
+        .work summary {
+          grid-template-columns: 32px 1fr;
+        }
+        .work summary img {
+          width: 32px;
+          height: 32px;
+        }
+        .work .tagline,
+        .work .more {
+          font-size: 0.9rem;
+        }
+        .work .more {
+          margin-top: 8pt;
+          padding-top: 8pt;
+        }
+        .timeline li {
+          grid-template-columns: 170px 1fr;
+          padding: 8pt 0;
+          break-inside: avoid;
+        }
+        .certs {
+          columns: 1;
+        }
+        h2,
+        h3,
+        .eyebrow {
+          break-after: avoid;
+        }
+        /* Link URLs are not printed: the only ones in main are the Udemy
+           certificates (unreadable on paper), and a saved PDF keeps them clickable. */
+        footer {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body>
@@ -590,7 +690,8 @@
             type="button"
             class="btn primary with-icon"
             data-smile
-            data-copy="matheusjardimb@gmail.com"
+            data-email-user="matheusjardimb"
+            data-email-host="gmail.com"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="9" y="9" width="13" height="13" rx="2" />
@@ -638,6 +739,11 @@
               /></svg
           ></a>
         </div>
+        <!-- Replaces the buttons on paper. The email is filled in by JS. -->
+        <p class="print-only">
+          <span data-email></span>linkedin.com/in/matheusjardimb ·
+          github.com/matheusjardimb · matheusjardimb.com
+        </p>
       </aside>
 
       <main>
@@ -1366,19 +1472,42 @@
       document.getElementById("year").textContent = new Date().getFullYear();
 
       /* ---------- copy email ---------- */
-      const toast = document.getElementById("toast");
-      for (const btn of document.querySelectorAll("[data-copy]")) {
-        btn.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(btn.dataset.copy);
-            toast.textContent = "Email copied: " + btn.dataset.copy;
-          } catch {
-            toast.textContent = btn.dataset.copy;
-          }
-          toast.classList.add("show");
-          setTimeout(() => toast.classList.remove("show"), 2200);
-        });
+      // The address is never written out whole in the HTML, which keeps it away
+      // from simple scrapers; it is put together here.
+      const emailBtn = document.querySelector("[data-email-user]");
+      const email =
+        emailBtn.dataset.emailUser + "@" + emailBtn.dataset.emailHost;
+      for (const el of document.querySelectorAll("[data-email]")) {
+        el.textContent = email + " · ";
       }
+      const toast = document.getElementById("toast");
+      emailBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(email);
+          toast.textContent = "Email copied: " + email;
+        } catch {
+          toast.textContent = email;
+        }
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2200);
+      });
+
+      /* ---------- print: expand every work card, then put them back ---------- */
+      // The cards share name="work" (only one open at a time), so drop the name
+      // while printing or opening one would close the others.
+      const cards = document.querySelectorAll(".work details");
+      let openBeforePrint = [];
+      addEventListener("beforeprint", () => {
+        openBeforePrint = [...cards].map((d) => d.open);
+        for (const d of cards) {
+          d.removeAttribute("name");
+          d.open = true;
+        }
+      });
+      addEventListener("afterprint", () => {
+        cards.forEach((d, i) => (d.open = openBeforePrint[i]));
+        for (const d of cards) d.setAttribute("name", "work");
+      });
 
       /* ---------- stack overflow: a moment of honesty ---------- */
       const soModal = document.getElementById("so-modal");

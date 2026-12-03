@@ -1,4 +1,4 @@
-name: Lint HTML, CSS and JS files
+name: Lint HTML, CSS, JS and Python files
 
 on: [pull_request]
 
@@ -15,7 +15,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install npm dependencies
@@ -24,3 +24,18 @@ jobs:
       # Same command as `just fmt-check` and the pre-push hook
       - name: Check formatting
         run: npm run format:check
+
+      # Same command as `just html-check`
+      - name: Validate HTML
+        run: npm run lint:html
+
+      # Same as `just py-check`
+      - name: Lint Python scripts
+        uses: astral-sh/ruff-action@v3
+        with:
+          src: scripts
+      - name: Check Python formatting
+        uses: astral-sh/ruff-action@v3
+        with:
+          src: scripts
+          args: format --check

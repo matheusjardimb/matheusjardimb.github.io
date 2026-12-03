@@ -1,0 +1,6 @@
+# Link checker config: `just links` locally, .github/workflows/links.yml in CI
+no_progress = true
+max_retries = 3
+
+# LinkedIn answers 999 to every non-browser client
+exclude = ["^https://www\\.linkedin\\.com/"]

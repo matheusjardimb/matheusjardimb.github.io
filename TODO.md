@@ -6,7 +6,7 @@
 
 ## 1. Broken today
 
-- [ ] Sitemap date: the date in sitemap.xml is fixed. Update it by hand after big changes, or have a just task set it.
+- [x] Sitemap date: the date in sitemap.xml is fixed. Update it by hand after big changes, or have a just task set it.
 - [x] Lighthouse workflow audits production, not the PR: drop `urls:` so `staticDistDir` is used, and add `assert:` (e.g. `preset: lighthouse:recommended` or per-category minimum scores) so it can actually fail
 - [x] Fix `site.webmanifest`: empty `name`/`short_name`, icon paths missing `/assets/images/`, `theme_color` should match `--paper`; link it from `index.html`
 - [x] Complete social previews: add `og:description`, `og:url`, `og:type`, `twitter:card`, `<link rel="canonical">`; replace the 520×630 WebP `og:image` with a 1200×630 PNG/JPG card
@@ -16,23 +16,23 @@
 
 ## 2. Deployment & repo hygiene
 
-- [ ] Deploy only the site: move public files to `site/` and publish with `actions/upload-pages-artifact` + `actions/deploy-pages`, gated on CI (today `package.json`, `justfile`, `scripts/`, `/test/` are all public)
+- [x] Deploy only the site: move public files to `site/` and publish with `actions/upload-pages-artifact` + `actions/deploy-pages`, gated on CI (today `package.json`, `justfile`, `scripts/`, `/test/` are all public)
 - [ ] Merge workflows into one `ci.yml` that runs `just check` (via `extractions/setup-just`), so local and CI are identical (CI currently skips `big-files` and uses a third-party conflict finder)
 - [ ] Workflows: add `permissions: contents: read`, `concurrency`, run on push to `main`, remove nonexistent `develop`/`feature/**` triggers
 - [ ] Pin GitHub Actions to commit SHAs (Dependabot keeps them updated)
-- [ ] Add HTML validation (`html-validate`)
-- [ ] Add link checking (`lychee`), including a weekly scheduled run for the Udemy certificate links
-- [ ] Add accessibility checks (Lighthouse a11y assertion or `pa11y-ci`)
-- [ ] `package.json`: add `"private": true` and `"engines"`; add `.nvmrc` and `.editorconfig`
-- [ ] `scripts/avatar.py`: add PEP 723 inline metadata (Pillow, numpy) so `uv run scripts/avatar.py` works; lint/format with `ruff`
+- [x] Add HTML validation (`html-validate`)
+- [x] Add link checking (`lychee`), including a weekly scheduled run for the Udemy certificate links
+- [x] Add accessibility checks (Lighthouse a11y assertion or `pa11y-ci`)
+- [x] `package.json`: add `"private": true` and `"engines"`; add `.nvmrc` and `.editorconfig`
+- [x] `scripts/avatar.py`: add PEP 723 inline metadata (Pillow, numpy) so `uv run scripts/avatar.py` works; lint/format with `ruff`
 - [x] Delete the leftover local `.husky/` folder
 - [ ] Squash the `wip` commit before merging `v2`; protect `main` (require CI); consider Conventional Commits
 
 ## 3. Performance & privacy
 
 - [x] Self-host the fonts (Fraunces, Inter) as WOFF2 subsets and preload them instead of using Google Fonts
-- [ ] Replace Google Analytics (no consent banner, heaviest script) with GoatCounter, Plausible or Cloudflare Web Analytics
-- [ ] Put the `center` avatar frame in the HTML with `fetchpriority="high"` (faster LCP, works without JS); JS adds the other frames
+- [x] Replace Google Analytics (no consent banner, heaviest script) with GoatCounter, Plausible or Cloudflare Web Analytics
+- [x] Put the `center` avatar frame in the HTML with `fetchpriority="high"` (faster LCP, works without JS); JS adds the other frames
 - [ ] Company logos: convert 150px PNGs (shown at 44px) to WebP/SVG at ~88px, add `width`/`height` and `loading="lazy"`
 
 ## 4. SEO & polish

@@ -29,8 +29,8 @@
 
 ## Education
 
-- Master's in Computer Science, PUCRS (2019–2021)
 - Postgraduate, Blockchain & smart contract security, Anhanguera Educacional (2022–2023)
+- Master's in Computer Science, PUCRS (2019–2021)
 - Postgraduate, Project Management, UniCesumar (2017–2019)
 - Bachelor's in Computer Science, PUCRS (2009–2014)
 

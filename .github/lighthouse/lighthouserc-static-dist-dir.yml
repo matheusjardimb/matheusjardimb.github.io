@@ -11,4 +11,6 @@ ci:
       categories:seo: ["error", { minScore: 0.95 }]
       # Byte budgets (Lighthouse 12 dropped budget.json support)
       resource-summary:document:size: ["error", { maxNumericValue: 25600 }]
-      resource-summary:total:size: ["error", { maxNumericValue: 460800 }]
+      resource-summary:total:size: ["error", { maxNumericValue: 307200 }]
+      # Analytics only loads on the real domain, so CI should see no third parties
+      resource-summary:third-party:count: ["error", { maxNumericValue: 0 }]

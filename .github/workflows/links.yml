@@ -1,0 +1,28 @@
+name: Check links
+
+# External pages (the Udemy certificates especially) can disappear without any
+# change here, so this also runs weekly.
+on:
+  pull_request:
+  schedule:
+    - cron: "0 9 * * 1" # 09:00 UTC every Monday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    name: Links resolve
+    steps:
+      - uses: actions/checkout@v4
+      # Same as `just links`: own-domain links are checked against site/
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --config lychee.toml
+            --root-dir ${{ github.workspace }}/site
+            --remap 'https://matheusjardimb\.com/(.*) file://${{ github.workspace }}/site/$1'
+            site
+          fail: true

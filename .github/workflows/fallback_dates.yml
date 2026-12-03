@@ -1,6 +1,6 @@
 name: Check fallback dates
 
-# The no-JS fallback text for the live durations in index.html goes stale as
+# The no-JS fallback text for the live durations in site/index.html goes stale as
 # time passes, not when code changes, so this also runs monthly.
 on:
   pull_request:

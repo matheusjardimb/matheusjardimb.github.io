@@ -14,6 +14,7 @@ Usage: check_dates.py [--fix] [file]   (stdlib only)
 import re
 import sys
 from datetime import date
+from pathlib import Path
 
 MAX_LAG = 3  # months a fallback may trail today before the check fails
 
@@ -54,7 +55,7 @@ def main():
     path = paths[0] if paths else "site/index.html"
     today = date.today()
 
-    html = open(path, encoding="utf-8").read()
+    html = Path(path).read_text(encoding="utf-8")
     stale = []
 
     def check(match):
@@ -72,7 +73,7 @@ def main():
 
     if fix:
         if new_html != html:
-            open(path, "w", encoding="utf-8").write(new_html)
+            Path(path).write_text(new_html, encoding="utf-8")
             print(f"Updated the fallback dates in {path}.")
         else:
             print(f"Fallback dates in {path} are already current.")

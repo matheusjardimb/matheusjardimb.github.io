@@ -1,11 +1,16 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["numpy", "pillow"]
+# ///
 """Build the cursor-following avatar frames from the raw photos.
 
-Usage: python3 scripts/avatar.py <photos_dir> <out_dir>
+Usage: uv run scripts/avatar.py <photos_dir> <out_dir>
 
 Every photo is aligned on the base of the neck (found with a simple skin/hair
 mask against the white wall), so the head stays put when frames swap. Left-facing
 frames are not exported: the page mirrors the right-facing ones.
 """
+
 import os
 import sys
 
@@ -24,9 +29,9 @@ FRAMES = {
     "down": "175950",
 }
 
-AW, AH = 384, 512            # analysis resolution
+AW, AH = 384, 512  # analysis resolution
 CROP_W, CROP_H = 2600, 3150  # crop size in full-res pixels
-ABOVE_NECK = 2750            # how much of the crop sits above the neck anchor
+ABOVE_NECK = 2750  # how much of the crop sits above the neck anchor
 OUT_SIZE = (520, 630)
 
 
@@ -37,7 +42,7 @@ def neck_anchor(im):
     mask = ((mx - mn) / (mx + 1e-6) > 0.18) | (mx < 0.45)
     rows = np.where(mask.sum(1) > 6)[0]
     bottom = rows.max()
-    xs = np.where(mask[bottom - 15:bottom + 1].any(0))[0]
+    xs = np.where(mask[bottom - 15 : bottom + 1].any(0))[0]
     k = im.width / AW
     return xs.mean() * k, bottom * k
 
@@ -48,10 +53,15 @@ def main(src, out):
         path = os.path.join(src, f"IMG_20260902_{stamp}.jpg")
         im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
         cx, ny = neck_anchor(im)
-        box = (int(cx - CROP_W / 2), int(ny - ABOVE_NECK),
-               int(cx + CROP_W / 2), int(ny - ABOVE_NECK + CROP_H))
+        box = (
+            int(cx - CROP_W / 2),
+            int(ny - ABOVE_NECK),
+            int(cx + CROP_W / 2),
+            int(ny - ABOVE_NECK + CROP_H),
+        )
         im.crop(box).resize(OUT_SIZE, Image.LANCZOS).save(
-            os.path.join(out, f"{name}.webp"), quality=82)
+            os.path.join(out, f"{name}.webp"), quality=82
+        )
         print(f"{name:11} <- {os.path.basename(path)}  crop={box}")
 
 

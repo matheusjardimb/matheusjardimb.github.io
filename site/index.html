@@ -76,17 +76,17 @@
       crossorigin
     />
 
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-107D90V5HV"
-    ></script>
+    <!-- Cloudflare Web Analytics: cookieless, no personal data. Loaded only on
+         the real domain, so local previews and Lighthouse CI runs aren't counted. -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
+      if (location.hostname === "matheusjardimb.com") {
+        const beacon = document.createElement("script");
+        beacon.defer = true;
+        beacon.src = "https://static.cloudflareinsights.com/beacon.min.js";
+        beacon.dataset.cfBeacon =
+          '{"token": "cd46219b61cc42fdbf4d80196ecf1989"}';
+        document.head.append(beacon);
       }
-      gtag("js", new Date());
-      gtag("config", "G-107D90V5HV");
     </script>
 
     <style>
@@ -568,7 +568,16 @@
           id="avatar"
           role="img"
           aria-label="Photo of Matheus, looking toward your cursor"
-        ></div>
+        >
+          <img
+            class="on"
+            src="/assets/images/avatar/center.webp"
+            alt=""
+            width="520"
+            height="630"
+            fetchpriority="high"
+          />
+        </div>
         <h1>Matheus Jardim B.</h1>
         <p class="role">Software architect · CTO · Professor</p>
         <ul class="facts">
@@ -578,6 +587,7 @@
         </ul>
         <div class="actions">
           <button
+            type="button"
             class="btn primary with-icon"
             data-smile
             data-copy="matheusjardimb@gmail.com"
@@ -664,10 +674,10 @@
                 <img src="/assets/images/company_hp.png" alt="" />
                 <h3>HP</h3>
                 <span class="when">2010–2014 · 2022–present</span>
-                <p class="tagline">
+                <span class="tagline">
                   Grew from intern to tech lead of a global team behind an
                   Android app with 25M+ downloads.
-                </p>
+                </span>
               </summary>
               <div class="more">
                 <p>
@@ -687,10 +697,10 @@
                 <img src="/assets/images/company_globo.png" alt="" />
                 <h3>Globo</h3>
                 <span class="when">2017–2018 · 2021–present</span>
-                <p class="tagline">
+                <span class="tagline">
                   Tech lead and project manager for web apps accessed thousands
                   of times a day.
-                </p>
+                </span>
               </summary>
               <div class="more">
                 <p>
@@ -710,10 +720,10 @@
                 <img src="/assets/images/company_google.png" alt="" />
                 <h3>Google Social Impact Award</h3>
                 <span class="when">2014–2016 · 1st prize</span>
-                <p class="tagline">
+                <span class="tagline">
                   Lead Android developer of a panic-button app fighting domestic
                   violence — winner among 700+ candidates.
-                </p>
+                </span>
               </summary>
               <div class="more">
                 <p>
@@ -733,9 +743,9 @@
                 <img src="/assets/images/company_epson.png" alt="" />
                 <h3>Epson</h3>
                 <span class="when">2021–2022</span>
-                <p class="tagline">
+                <span class="tagline">
                   Tech lead and PM of an LMS with blockchain-backed records.
-                </p>
+                </span>
               </summary>
               <div class="more">
                 <p>
@@ -750,10 +760,10 @@
                 <img src="/assets/images/company_mitsubishi.png" alt="" />
                 <h3>Mitsubishi</h3>
                 <span class="when">2018–2019</span>
-                <p class="tagline">
+                <span class="tagline">
                   Tech lead and manager of a nationwide web LMS for the
                   company's employees.
-                </p>
+                </span>
               </summary>
               <div class="more">
                 <p>
@@ -767,9 +777,9 @@
                 <img src="/assets/images/company_rocketchat.png" alt="" />
                 <h3>Rocket.Chat</h3>
                 <span class="when">2018</span>
-                <p class="tagline">
+                <span class="tagline">
                   Freelance features and fixes on the native Android chat app.
-                </p>
+                </span>
               </summary>
               <div class="more">
                 <p>
@@ -784,10 +794,10 @@
                 <img src="/assets/images/company_cambridge.png" alt="" />
                 <h3>Cambridge University</h3>
                 <span class="when">2017–2018</span>
-                <p class="tagline">
+                <span class="tagline">
                   Gamified Android app “Quiz your English”, plus managing my
                   company's team on it.
-                </p>
+                </span>
               </summary>
               <div class="more">
                 <p>
@@ -801,10 +811,10 @@
                 <img src="/assets/images/company_tique_taque.png" alt="" />
                 <h3>TiqueTaque</h3>
                 <span class="when">2017–2018</span>
-                <p class="tagline">
+                <span class="tagline">
                   Android apps for time tracking, including one that sets up a
                   fingerprint IoT device.
-                </p>
+                </span>
               </summary>
               <div class="more">
                 <p>
@@ -819,10 +829,10 @@
                 <img src="/assets/images/company_mandae.png" alt="" />
                 <h3>Mandaê</h3>
                 <span class="when">2014–2015</span>
-                <p class="tagline">
+                <span class="tagline">
                   Fully remote Android developer for a fast-growing logistics
                   startup.
-                </p>
+                </span>
               </summary>
               <div class="more">
                 <p>
@@ -1091,7 +1101,9 @@
           data-close
           >Me</a
         >
-        <button class="btn" value="cancel" autofocus>Nevermind</button>
+        <button type="submit" class="btn" value="cancel" autofocus>
+          Nevermind
+        </button>
       </form>
     </dialog>
 
@@ -1119,8 +1131,10 @@
         const FACE = { x: 0.5, y: 0.37 };
 
         const box = document.getElementById("avatar");
-        const imgs = {};
+        // The center frame ships in the HTML (fast LCP, works without JS).
+        const imgs = { center: box.querySelector("img") };
         for (const [name, [file, flip]] of Object.entries(FRAMES)) {
+          if (imgs[name]) continue;
           const img = new Image();
           img.dataset.src = `/assets/images/avatar/${file}.webp`;
           img.alt = "";
@@ -1140,7 +1154,7 @@
           Object.values(imgs).forEach(load);
         };
 
-        let shown = null,
+        let shown = imgs.center,
           wanted = null,
           dropPrev = 0;
         const show = (name) => {
@@ -1250,8 +1264,6 @@
           el.addEventListener("focus", on);
           el.addEventListener("blur", off);
         }
-
-        show("center");
       })();
 
       /* ---------- live details ---------- */

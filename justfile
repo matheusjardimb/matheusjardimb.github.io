@@ -21,7 +21,7 @@ unhooks:
     @echo "git hooks disabled"
 
 # Everything CI checks, plus what GitHub would reject. Runs on pre-push.
-check: fmt-check conflicts big-files dates-check
+check: fmt-check html-check py-check conflicts big-files dates-check
 
 # Fail if the no-JS fallback dates in site/index.html are more than 3 months old (mirrors the CI check)
 dates-check:
@@ -30,6 +30,12 @@ dates-check:
 # Rewrite the no-JS fallback dates in site/index.html to today's values
 dates:
     python3 scripts/check_dates.py --fix
+
+# Build the deployable copy of site/ into _site/: dates stamped from git (what the deploy workflow publishes)
+build:
+    rm -rf _site && cp -r site _site
+    scripts/stamp_dates.sh site _site
+    python3 scripts/check_dates.py --fix _site/index.html
 
 # Serve site/ locally (needed: pages use /-rooted asset paths)
 serve port=port:
@@ -44,14 +50,32 @@ fmt:
 fmt-check:
     npm run --silent format:check
 
+# Validate the HTML with html-validate (what CI runs)
+html-check:
+    npm run --silent lint:html
+
+# Lint and format-check the Python scripts with ruff (needs uv)
+py-check:
+    uvx ruff check scripts/
+    uvx ruff format --check scripts/
+
+# Fix lint issues and format the Python scripts with ruff (needs uv)
+py-fmt:
+    uvx ruff check --fix scripts/
+    uvx ruff format scripts/
+
+# Check every link in site/ with lychee (needs lychee; CI also runs this weekly). Own-domain links are checked against site/.
+links:
+    lychee --config lychee.toml --root-dir "$PWD/site" --remap "https://matheusjardimb\.com/(.*) file://$PWD/site/\$1" site
+
 # Fail if any tracked file has leftover merge-conflict markers (mirrors the CI check)
 conflicts:
     @! git grep -nE '^(<{7}|>{7})( |$)' -- . || { echo "Merge-conflict markers found above."; exit 1; }
     @echo "No merge-conflict markers."
 
-# Rebuild the avatar frames from the raw photos, kept outside the repo (needs python3 + Pillow + numpy)
+# Rebuild the avatar frames from the raw photos, kept outside the repo (needs uv: it installs Pillow + numpy)
 avatar photos out="site/assets/images/avatar":
-    python3 scripts/avatar.py {{photos}} {{out}}
+    uv run scripts/avatar.py {{photos}} {{out}}
 
 # Screenshot a page at desktop and mobile sizes (needs `just serve` running)
 shot path="" port=port:

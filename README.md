@@ -8,17 +8,28 @@ You can reach me via [LinkedIn](https://www.linkedin.com/in/matheusjardimb/).
 
 ## Editing this page
 
-This project is a plain HTML page, so there's no build step. Common commands live in the
-[justfile](justfile) (install [just](https://github.com/casey/just), then run `just` to list them).
+This project is a plain HTML page with no framework or bundler. Everything that gets published lives in
+[site/](site/); the rest of the repo is tooling. Common commands live in the [justfile](justfile) (install
+[just](https://github.com/casey/just), then run `just` to list them). You also need Node (version in
+[.nvmrc](.nvmrc)) and [uv](https://docs.astral.sh/uv/) for the Python scripts and ruff.
 
 ```bash
 just setup   # npm ci + enable the git hooks in .githooks/
 just serve   # preview at http://localhost:8000
 just fmt     # format with prettier
-just check   # what CI checks (pre-push runs this)
+just check   # what CI checks: prettier, html-validate, ruff, ... (pre-push runs this)
+just links   # check every link with lychee (CI also runs it weekly)
+just build   # the deployable copy in _site/, as CI publishes it
 ```
 
 The pre-commit hook checks formatting of staged files; the pre-push hook runs `just check`.
+
+## Deployment
+
+Every push to `main` runs [deploy.yml](.github/workflows/deploy.yml): it checks formatting, validates the HTML, copies `site/` to
+`_site/`, stamps the dates that would otherwise go stale (sitemap `lastmod`, `humans.txt`, the no-JS fallback
+durations) from git history, and publishes `_site/` to GitHub Pages. Pull requests also run Lighthouse CI against
+`site/` (scores, including accessibility, and byte budgets) and lychee.
 
 ## License
 
@@ -32,7 +43,7 @@ permission. If you fork this project, replace them with your own.
 
 Third-party material keeps its own license:
 
-- **Fonts** (Fraunces, Inter): SIL Open Font License 1.1, see [assets/fonts/](assets/fonts/).
+- **Fonts** (Fraunces, Inter): SIL Open Font License 1.1, see [site/assets/fonts/](site/assets/fonts/).
 - **Company and institution logos** belong to their respective owners.
 
 Favicon files were generated via [favicon.io](https://favicon.io/favicon-generator/).

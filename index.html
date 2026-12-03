@@ -581,7 +581,7 @@
         <section id="work">
           <p class="eyebrow">Selected work</p>
           <div class="work">
-            <details>
+            <details name="work">
               <summary>
                 <img src="/assets/images/company_hp.png" alt="" />
                 <h3>HP</h3>
@@ -604,7 +604,7 @@
                 </p>
               </div>
             </details>
-            <details>
+            <details name="work">
               <summary>
                 <img src="/assets/images/company_globo.png" alt="" />
                 <h3>Globo</h3>
@@ -627,7 +627,7 @@
                 </p>
               </div>
             </details>
-            <details>
+            <details name="work">
               <summary>
                 <img src="/assets/images/company_google.png" alt="" />
                 <h3>Google Social Impact Award</h3>
@@ -650,7 +650,7 @@
                 </p>
               </div>
             </details>
-            <details>
+            <details name="work">
               <summary>
                 <img src="/assets/images/company_epson.png" alt="" />
                 <h3>Epson</h3>
@@ -667,7 +667,7 @@
                 </p>
               </div>
             </details>
-            <details>
+            <details name="work">
               <summary>
                 <img src="/assets/images/company_mitsubishi.png" alt="" />
                 <h3>Mitsubishi</h3>
@@ -684,7 +684,7 @@
                 </p>
               </div>
             </details>
-            <details>
+            <details name="work">
               <summary>
                 <img src="/assets/images/company_rocketchat.png" alt="" />
                 <h3>Rocket.Chat</h3>
@@ -701,7 +701,7 @@
                 </p>
               </div>
             </details>
-            <details>
+            <details name="work">
               <summary>
                 <img src="/assets/images/company_cambridge.png" alt="" />
                 <h3>Cambridge University</h3>
@@ -718,7 +718,7 @@
                 </p>
               </div>
             </details>
-            <details>
+            <details name="work">
               <summary>
                 <img src="/assets/images/company_tique_taque.png" alt="" />
                 <h3>TiqueTaque</h3>
@@ -736,7 +736,7 @@
                 </p>
               </div>
             </details>
-            <details>
+            <details name="work">
               <summary>
                 <img src="/assets/images/company_mandae.png" alt="" />
                 <h3>Mandaê</h3>
@@ -1039,16 +1039,39 @@
         const imgs = {};
         for (const [name, [file, flip]] of Object.entries(FRAMES)) {
           const img = new Image();
-          img.src = `/assets/images/avatar/${file}.webp`;
+          img.dataset.src = `/assets/images/avatar/${file}.webp`;
           img.alt = "";
           if (flip) img.style.transform = "scaleX(-1)";
           box.appendChild(img);
           imgs[name] = img;
         }
 
-        let shown = null;
+        // Frames load on demand; all of them on the first pointer interaction.
+        const load = (img) => {
+          if (!img.src) img.src = img.dataset.src;
+        };
+        let preloaded = false;
+        const preloadAll = () => {
+          if (preloaded) return;
+          preloaded = true;
+          Object.values(imgs).forEach(load);
+        };
+
+        let shown = null,
+          wanted = null;
         const show = (name) => {
+          wanted = name;
           if (imgs[name] === shown) return;
+          load(imgs[name]);
+          // Keep the current frame up until the next one has loaded.
+          if (shown && !imgs[name].complete) {
+            imgs[name].addEventListener(
+              "load",
+              () => wanted === name && show(name),
+              { once: true },
+            );
+            return;
+          }
           shown?.classList.remove("on");
           imgs[name].classList.add("on");
           shown = imgs[name];
@@ -1099,10 +1122,12 @@
 
         addEventListener("pointermove", (e) => {
           if (e.pointerType !== "mouse") return;
+          preloadAll();
           lastMove = Date.now();
           if (!smiling) show(frameFor(e.clientX, e.clientY));
         });
         addEventListener("pointerdown", (e) => {
+          preloadAll();
           lastMove = Date.now();
           show(frameFor(e.clientX, e.clientY));
         });

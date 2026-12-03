@@ -16,23 +16,11 @@
       property="og:image"
       content="https://matheusjardimb.com/assets/images/avatar/center.webp"
     />
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href="/assets/images/apple-touch-icon.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="/assets/images/favicon-32x32.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="/assets/images/favicon-16x16.png"
-    />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
+    <link rel="manifest" href="/assets/images/site.webmanifest" />
+    <meta name="theme-color" content="#f4f6f1" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -146,6 +134,20 @@
       }
       #avatar img.on {
         opacity: 1;
+        z-index: 2;
+      }
+      /* Outgoing frame stays opaque underneath while the next one fades in,
+         so the background never shows through mid-transition. */
+      #avatar img.prev {
+        opacity: 1;
+        z-index: 1;
+        transition: none;
+      }
+      .ada {
+        font-weight: 600;
+        text-decoration: underline dotted;
+        text-underline-offset: 3px;
+        cursor: help;
       }
       .side h1 {
         font-size: 2.4rem;
@@ -575,6 +577,10 @@
             I also lecture Computer Science. I'm committed to not only teaching
             programming but also inspiring future engineers and passing on my
             passion for building solutions.
+          </p>
+          <p>
+            Last but not least, I'm the dad of
+            <span class="ada" data-ada tabindex="0">Ada</span> 💛
           </p>
         </section>
 
@@ -1032,6 +1038,7 @@
           upLeft: ["up-right", true, -0.7, 0.7],
           downLeft: ["down-right", true, -0.8, -0.6],
           smile: ["smile", false, null, null],
+          ada: ["ada", false, null, null],
         };
         const FACE = { x: 0.5, y: 0.37 };
 
@@ -1058,7 +1065,8 @@
         };
 
         let shown = null,
-          wanted = null;
+          wanted = null,
+          dropPrev = 0;
         const show = (name) => {
           wanted = name;
           if (imgs[name] === shown) return;
@@ -1072,9 +1080,14 @@
             );
             return;
           }
-          shown?.classList.remove("on");
+          clearTimeout(dropPrev);
+          box.querySelector("img.prev")?.classList.remove("prev");
+          if (shown) shown.classList.replace("on", "prev");
+          imgs[name].classList.remove("prev");
           imgs[name].classList.add("on");
+          const prev = shown;
           shown = imgs[name];
+          dropPrev = setTimeout(() => prev?.classList.remove("prev"), 120);
         };
 
         function frameFor(px, py) {
@@ -1129,7 +1142,7 @@
         addEventListener("pointerdown", (e) => {
           preloadAll();
           lastMove = Date.now();
-          show(frameFor(e.clientX, e.clientY));
+          if (!smiling) show(frameFor(e.clientX, e.clientY));
         });
         document.documentElement.addEventListener("pointerleave", () =>
           show("center"),
@@ -1144,6 +1157,22 @@
           el.addEventListener("pointerleave", () => {
             smiling = false;
           });
+        }
+
+        // Hovering Ada's name swaps my photo for hers.
+        for (const el of document.querySelectorAll("[data-ada]")) {
+          const on = () => {
+            smiling = true;
+            show("ada");
+          };
+          const off = () => {
+            smiling = false;
+            show("center");
+          };
+          el.addEventListener("pointerenter", on);
+          el.addEventListener("pointerleave", off);
+          el.addEventListener("focus", on);
+          el.addEventListener("blur", off);
         }
 
         show("center");

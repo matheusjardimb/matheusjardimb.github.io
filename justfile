@@ -59,3 +59,7 @@ big-files:
       echo "Files over GitHub's 100 MB limit in this branch's history:"; echo "$big"; exit 1
     fi
     echo "No files over 100 MB."
+
+# Rebuild favicon.ico and the PNG icons from assets/images/favicon.svg (needs python3 + cairosvg + Pillow)
+favicon:
+    python3 scripts/favicon.py

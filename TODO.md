@@ -1,46 +1,33 @@
 # TODO
 
+## Before merging `v2`
+
+- [ ] Settings → Pages → Source: switch to "GitHub Actions" **before** merging (the repo root no longer has an `index.html`, so a branch deploy would publish a blank site); check the custom domain is still set there (Actions deploys ignore `CNAME`)
+- [ ] Settings → Code security: enable "Private vulnerability reporting" (`security.txt` now points to its form)
+- [ ] Squash the `wip` commits; protect `main` (require CI); consider Conventional Commits
+
 ## Features
 
-- [ ] Add PT/EN version toggle
+- [ ] Add PT/EN version toggle: separate URLs (`/` and `/pt/`) with `hreflang` links, not a client-side text swap, so both languages get indexed
+- [ ] Downloadable CV: generate `cv.pdf` from the print stylesheet with headless Chrome in the deploy workflow, and link it from the sidebar
+- [ ] Back up the claims with links: patents on Google Patents, the Google award announcement, store/project pages
+- [ ] Add 2–3 short testimonials (e.g. LinkedIn recommendations)
+- [ ] Dark mode via `prefers-color-scheme` (the colours are already CSS variables)
+- [ ] Optional: a "Writing / Talks / Teaching" section, if there is material for it
 
-## 1. Broken today
+## Accessibility, privacy & contact
 
-- [x] Sitemap date: the date in sitemap.xml is fixed. Update it by hand after big changes, or have a just task set it.
-- [x] Lighthouse workflow audits production, not the PR: drop `urls:` so `staticDistDir` is used, and add `assert:` (e.g. `preset: lighthouse:recommended` or per-category minimum scores) so it can actually fail
-- [x] Fix `site.webmanifest`: empty `name`/`short_name`, icon paths missing `/assets/images/`, `theme_color` should match `--paper`; link it from `index.html`
-- [x] Complete social previews: add `og:description`, `og:url`, `og:type`, `twitter:card`, `<link rel="canonical">`; replace the 520×630 WebP `og:image` with a 1200×630 PNG/JPG card
-- [x] Align README and LICENSE: README says "no restrictions", LICENSE is MIT; state "code: MIT, content and photos: all rights reserved"
-- [x] Invalid HTML: `<p class="tagline">` inside `<summary>`; change to `<span>` or move it out
-- [x] Education list is out of order (2019–2021, 2022–2023, 2017–2019); make it reverse-chronological like Experience
+- [ ] Use real section headings: change each `<p class="eyebrow">` to `<h2 class="eyebrow">` (the page goes `h1` → `h3` today, so screen readers can't jump between sections)
+- [ ] Remove the exact birth date and hour from the public JS (`new Date(1991, 6, 24, 15)`): show a whole-number age from the year only, or drop the age
+- [ ] One-click contact: add a `mailto:` link built by the same JS as "Copy email", and one line on what you're open to (consulting, roles, talks)
+- [ ] Add a "skip to content" link for keyboard users
 
-## 2. Deployment & repo hygiene
+## Repo & CI
 
-- [x] Deploy only the site: move public files to `site/` and publish with `actions/upload-pages-artifact` + `actions/deploy-pages`, gated on CI (today `package.json`, `justfile`, `scripts/`, `/test/` are all public)
-- [x] Merge workflows into one `ci.yml` that runs `just check` (via `extractions/setup-just`), so local and CI are identical (CI currently skips `big-files` and uses a third-party conflict finder)
-- [x] Workflows: add `permissions: contents: read`, `concurrency`, run on push to `main`, remove nonexistent `develop`/`feature/**` triggers
-- [x] Pin GitHub Actions to commit SHAs (Dependabot keeps them updated)
-- [x] Add HTML validation (`html-validate`)
-- [x] Add link checking (`lychee`), including a weekly scheduled run for the Udemy certificate links
-- [x] Add accessibility checks (Lighthouse a11y assertion or `pa11y-ci`)
-- [x] `package.json`: add `"private": true` and `"engines"`; add `.nvmrc` and `.editorconfig`
-- [x] `scripts/avatar.py`: add PEP 723 inline metadata (Pillow, numpy) so `uv run scripts/avatar.py` works; lint/format with `ruff`
-- [x] Delete the leftover local `.husky/` folder
-- [ ] Squash the `wip` commit before merging `v2`; protect `main` (require CI); consider Conventional Commits
+- [ ] Link checking: `lychee.toml` now excludes Udemy (its bot protection answers 403 to CI) as well as LinkedIn, so the weekly run only checks GitHub and Stack Overflow, and the certificate links are no longer verified anywhere. Either accept that, or check them another way (e.g. an occasional manual `just links` with Udemy allowed, or `accept = [403]` for Udemy only)
+- [ ] Optional: a monthly scheduled run of `deploy.yml`. The published no-JS fallback durations and `security.txt`'s `Expires` are stamped at build time, so they only stay current while deploys keep happening
 
-## 3. Performance & privacy
+## After launch
 
-- [x] Self-host the fonts (Fraunces, Inter) as WOFF2 subsets and preload them instead of using Google Fonts
-- [x] Replace Google Analytics (no consent banner, heaviest script) with GoatCounter, Plausible or Cloudflare Web Analytics
-- [x] Put the `center` avatar frame in the HTML with `fetchpriority="high"` (faster LCP, works without JS); JS adds the other frames
-- [x] Company logos: convert 150px PNGs (shown at 44px) to WebP/SVG at ~88px, add `width`/`height` and `loading="lazy"`
-
-## 4. SEO & polish
-
-- [x] Add JSON-LD `Person` structured data with `sameAs` (LinkedIn, GitHub, Stack Overflow)
-- [x] Add `robots.txt`, `sitemap.xml` and a styled `404.html`
-- [x] Mark `/test/` as `noindex` (or stop publishing it): no longer published, only `site/` is deployed
-- [x] Add a print stylesheet (hide avatar/buttons/dialog, show link URLs) for "Save as PDF". Link URLs left out on purpose: the only ones are the Udemy certificates, and a saved PDF keeps them clickable
-- [x] Add `:focus-visible` styles for `.btn` and `summary`; check contrast of the small orange section labels (passes AA: 4.58:1 on the background, 4.84:1 on cards)
-- [x] Build the email address in JS instead of plain text in `data-copy`, to slow down scrapers
-- [x] README: add a GIF of the avatar following the cursor, a CI badge, and a short "How the avatar works" section
+- [ ] Google Search Console: verify the domain and submit `sitemap.xml`
+- [ ] Run the JSON-LD through Google's Rich Results Test

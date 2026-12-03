@@ -30,6 +30,9 @@ just build   # the deployable copy in _site/, as CI publishes it
 
 The pre-commit hook checks formatting of staged files; the pre-push hook runs `just check`.
 
+When you change the resume, update [site/llms.txt](site/llms.txt) too: it repeats the page's content as plain text for
+AI crawlers, and nothing checks that the two match.
+
 ## How the avatar works
 
 There is no video or 3D: it is nine photos of me, taken from the same spot while I looked in different directions
@@ -57,11 +60,12 @@ The GIF above is recorded from the real page with `just avatar-gif` ([scripts/av
 
 Every pull request and push to `main` runs [ci.yml](.github/workflows/ci.yml): `just check` (the same recipe as the
 pre-push hook), lychee, and on pull requests Lighthouse CI against `site/` (scores, including accessibility, and byte
-budgets). It also runs weekly, to catch dead external links and stale fallback dates.
+budgets). It also runs weekly, to catch dead external links.
 
 Every push to `main` also runs [deploy.yml](.github/workflows/deploy.yml): it runs `just check`, then `just build`, which
-copies `site/` to `_site/` and stamps the dates that would otherwise go stale (sitemap `lastmod`, `humans.txt`, the no-JS
-fallback durations) from git history, and publishes `_site/` to GitHub Pages.
+copies `site/` to `_site/` and stamps the dates that would otherwise go stale (sitemap `lastmod` and `humans.txt` from
+git history; the no-JS fallback durations and `security.txt`'s `Expires` from today's date), and publishes `_site/` to
+GitHub Pages.
 
 ## License
 

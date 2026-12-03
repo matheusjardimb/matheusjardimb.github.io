@@ -2,7 +2,7 @@ name: CI
 
 # `check` runs `just check`, the same recipe as the pre-push hook, so local and CI
 # can't drift. The weekly run catches what goes stale without any change here:
-# external links (the Udemy certificates especially) and the no-JS fallback dates.
+# dead external links (see lychee.toml for the sites that block link checkers).
 on:
   pull_request:
   push:

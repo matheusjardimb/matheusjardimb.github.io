@@ -1,5 +1,6 @@
 # Security contact for matheusjardimb.com
-Contact: https://github.com/matheusjardimb
+# Expires is re-stamped on every deploy (one year ahead) by scripts/stamp_dates.sh
+Contact: https://github.com/matheusjardimb/matheusjardimb.github.io/security/advisories/new
 Expires: 2027-12-03T00:00:00.000Z
 Preferred-Languages: en, pt
 Canonical: https://matheusjardimb.com/.well-known/security.txt

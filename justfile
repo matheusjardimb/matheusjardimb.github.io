@@ -21,9 +21,11 @@ unhooks:
     @echo "git hooks disabled"
 
 # Everything CI checks, plus what GitHub would reject. Runs on pre-push.
-check: fmt-check html-check py-check conflicts big-files dates-check
+check: fmt-check html-check py-check conflicts big-files
 
-# Fail if the no-JS fallback dates in site/index.html are more than 3 months old (mirrors the CI check)
+# Report whether the no-JS fallback dates in site/index.html are more than 3 months old.
+# Not part of `check`: `just build` stamps current values into what gets published, so stale
+# ones in site/ never reach visitors and shouldn't fail CI or block a deploy.
 dates-check:
     python3 scripts/check_dates.py
 
@@ -86,9 +88,15 @@ shot path="" port=port:
     google-chrome --headless=new --hide-scrollbars --window-size=1440,1000 --virtual-time-budget=4000 --screenshot=shot-desktop.png http://localhost:{{port}}/{{path}}
     google-chrome --headless=new --hide-scrollbars --window-size=390,1700 --virtual-time-budget=4000 --screenshot=shot-mobile.png http://localhost:{{port}}/{{path}}
 
-# Rebuild the social preview card (site/assets/images/og-card.png) from scripts/og-card.html
+# Rebuild the social preview card (site/assets/images/og-card.jpg) from scripts/og-card.html (needs uv for Pillow)
 og:
-    google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 --screenshot="$PWD/site/assets/images/og-card.png" "file://$PWD/scripts/og-card.html"
+    #!/usr/bin/env sh
+    set -eu
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 --screenshot="$tmp/og.png" "file://$PWD/scripts/og-card.html"
+    # JPEG q85: ~50 KB instead of ~220 KB as PNG, no visible difference on a photo
+    uv run --quiet --with pillow python -c "from PIL import Image; Image.open('$tmp/og.png').convert('RGB').save('site/assets/images/og-card.jpg', quality=85, optimize=True, progressive=True)"
 
 # Fail if the branch history has files GitHub would reject (> 100 MB)
 big-files:

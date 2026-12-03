@@ -20,12 +20,12 @@ jobs:
     name: Check and build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0 # full history: the published dates come from git log
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -33,20 +33,18 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      - name: Check formatting
-        run: npm run format:check
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0, py-check runs ruff through uvx
 
-      - name: Validate HTML
-        run: npm run lint:html
+      - uses: extractions/setup-just@f8a3cce218d9f83db3a2ecd90e41ac3de6cdfd9b # v3.1.0
 
-      # Same as `just build`
+      # Same recipes as local and ci.yml
+      - name: Check
+        run: just check
+
       - name: Build _site/
-        run: |
-          rm -rf _site && cp -r site _site
-          scripts/stamp_dates.sh site _site
-          python3 scripts/check_dates.py --fix _site/index.html
+        run: just build
 
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
           include-hidden-files: true # keep .well-known/security.txt
@@ -63,4 +61,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

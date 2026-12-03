@@ -11,15 +11,15 @@
 - [x] Fix `site.webmanifest`: empty `name`/`short_name`, icon paths missing `/assets/images/`, `theme_color` should match `--paper`; link it from `index.html`
 - [x] Complete social previews: add `og:description`, `og:url`, `og:type`, `twitter:card`, `<link rel="canonical">`; replace the 520×630 WebP `og:image` with a 1200×630 PNG/JPG card
 - [x] Align README and LICENSE: README says "no restrictions", LICENSE is MIT; state "code: MIT, content and photos: all rights reserved"
-- [ ] Invalid HTML: `<p class="tagline">` inside `<summary>`; change to `<span>` or move it out
+- [x] Invalid HTML: `<p class="tagline">` inside `<summary>`; change to `<span>` or move it out
 - [x] Education list is out of order (2019–2021, 2022–2023, 2017–2019); make it reverse-chronological like Experience
 
 ## 2. Deployment & repo hygiene
 
 - [x] Deploy only the site: move public files to `site/` and publish with `actions/upload-pages-artifact` + `actions/deploy-pages`, gated on CI (today `package.json`, `justfile`, `scripts/`, `/test/` are all public)
-- [ ] Merge workflows into one `ci.yml` that runs `just check` (via `extractions/setup-just`), so local and CI are identical (CI currently skips `big-files` and uses a third-party conflict finder)
-- [ ] Workflows: add `permissions: contents: read`, `concurrency`, run on push to `main`, remove nonexistent `develop`/`feature/**` triggers
-- [ ] Pin GitHub Actions to commit SHAs (Dependabot keeps them updated)
+- [x] Merge workflows into one `ci.yml` that runs `just check` (via `extractions/setup-just`), so local and CI are identical (CI currently skips `big-files` and uses a third-party conflict finder)
+- [x] Workflows: add `permissions: contents: read`, `concurrency`, run on push to `main`, remove nonexistent `develop`/`feature/**` triggers
+- [x] Pin GitHub Actions to commit SHAs (Dependabot keeps them updated)
 - [x] Add HTML validation (`html-validate`)
 - [x] Add link checking (`lychee`), including a weekly scheduled run for the Udemy certificate links
 - [x] Add accessibility checks (Lighthouse a11y assertion or `pa11y-ci`)
@@ -33,7 +33,7 @@
 - [x] Self-host the fonts (Fraunces, Inter) as WOFF2 subsets and preload them instead of using Google Fonts
 - [x] Replace Google Analytics (no consent banner, heaviest script) with GoatCounter, Plausible or Cloudflare Web Analytics
 - [x] Put the `center` avatar frame in the HTML with `fetchpriority="high"` (faster LCP, works without JS); JS adds the other frames
-- [ ] Company logos: convert 150px PNGs (shown at 44px) to WebP/SVG at ~88px, add `width`/`height` and `loading="lazy"`
+- [x] Company logos: convert 150px PNGs (shown at 44px) to WebP/SVG at ~88px, add `width`/`height` and `loading="lazy"`
 
 ## 4. SEO & polish
 

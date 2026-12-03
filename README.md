@@ -26,10 +26,13 @@ The pre-commit hook checks formatting of staged files; the pre-push hook runs `j
 
 ## Deployment
 
-Every push to `main` runs [deploy.yml](.github/workflows/deploy.yml): it checks formatting, validates the HTML, copies `site/` to
-`_site/`, stamps the dates that would otherwise go stale (sitemap `lastmod`, `humans.txt`, the no-JS fallback
-durations) from git history, and publishes `_site/` to GitHub Pages. Pull requests also run Lighthouse CI against
-`site/` (scores, including accessibility, and byte budgets) and lychee.
+Every pull request and push to `main` runs [ci.yml](.github/workflows/ci.yml): `just check` (the same recipe as the
+pre-push hook), lychee, and on pull requests Lighthouse CI against `site/` (scores, including accessibility, and byte
+budgets). It also runs weekly, to catch dead external links and stale fallback dates.
+
+Every push to `main` also runs [deploy.yml](.github/workflows/deploy.yml): it runs `just check`, then `just build`, which
+copies `site/` to `_site/` and stamps the dates that would otherwise go stale (sitemap `lastmod`, `humans.txt`, the no-JS
+fallback durations) from git history, and publishes `_site/` to GitHub Pages.
 
 ## License
 

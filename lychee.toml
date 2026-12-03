@@ -1,4 +1,4 @@
-# Link checker config: `just links` locally, .github/workflows/links.yml in CI
+# Link checker config: `just links` locally, .github/workflows/ci.yml in CI
 no_progress = true
 max_retries = 3
 

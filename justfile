@@ -25,8 +25,7 @@ check: fmt-check conflicts big-files
 
 # Serve the repo locally (needed: pages use /-rooted asset paths)
 serve port=port:
-    @echo "site:        http://localhost:{{port}}/"
-    @echo "avatar test: http://localhost:{{port}}/test/"
+    @echo "site: http://localhost:{{port}}/"
     python3 -m http.server {{port}}
 
 # Format every file with prettier

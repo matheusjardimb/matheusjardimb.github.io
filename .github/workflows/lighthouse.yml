@@ -7,11 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Audit URLs using Lighthouse
+      - name: Audit the site using Lighthouse
         uses: treosh/lighthouse-ci-action@v11
         with:
-          urls: "https://matheusjardimb.com/"
-          budgetPath: ".github/lighthouse/budget.json"
           uploadArtifacts: true
           temporaryPublicStorage: true
           configPath: ".github/lighthouse/lighthouserc-static-dist-dir.yml"

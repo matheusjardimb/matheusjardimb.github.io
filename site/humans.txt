@@ -1,0 +1,16 @@
+/* TEAM */
+Developer: Matheus Jardim B.
+Site: https://matheusjardimb.com/
+GitHub: https://github.com/matheusjardimb
+Location: Porto Alegre, Brazil
+
+/* THANKS */
+Ada, for the smiles.
+
+/* SITE */
+Last update: 2026/12/03
+Language: English
+Standards: HTML5, CSS3, vanilla JavaScript
+Fonts: Fraunces, Inter
+Tools: Prettier, Lighthouse CI, GitHub Pages
+Source: https://github.com/matheusjardimb/matheusjardimb.github.io

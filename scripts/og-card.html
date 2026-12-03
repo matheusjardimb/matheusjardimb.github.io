@@ -1,0 +1,95 @@
+<!doctype html>
+<!--
+  Source of the social preview card (assets/images/og-card.png, 1200×630).
+  Rebuild with: just og
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>OG card</title>
+    <style>
+      @font-face {
+        font-family: "Fraunces";
+        font-weight: 500 600;
+        src: url("../assets/fonts/fraunces-latin.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Inter";
+        font-weight: 400 600;
+        src: url("../assets/fonts/inter-latin.woff2") format("woff2");
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        background: rgb(244 246 241);
+        color: #1c1e1b;
+        font-family: "Inter", sans-serif;
+        display: grid;
+        grid-template-columns: 470px 1fr;
+        align-items: center;
+        -webkit-font-smoothing: antialiased;
+      }
+      .photo {
+        width: 470px;
+        height: 570px;
+        align-self: end;
+        background: url("../assets/images/avatar/center.webp") center bottom /
+          cover no-repeat;
+        --fade: radial-gradient(
+          ellipse 47% 50% at 50% 46%,
+          #000 62%,
+          transparent 100%
+        );
+        mask-image: var(--fade);
+        -webkit-mask-image: var(--fade);
+      }
+      .text {
+        padding-right: 80px;
+      }
+      .eyebrow {
+        font-weight: 600;
+        font-size: 22px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #b4532a;
+        margin: 0 0 22px;
+      }
+      h1 {
+        font-family: "Fraunces", serif;
+        font-weight: 600;
+        font-size: 82px;
+        line-height: 1.05;
+        letter-spacing: -0.01em;
+        margin: 0 0 22px;
+      }
+      .role {
+        font-size: 32px;
+        color: #62675f;
+        margin: 0 0 44px;
+      }
+      .url {
+        display: inline-block;
+        font-weight: 500;
+        font-size: 26px;
+        padding: 12px 26px;
+        border-radius: 999px;
+        background: #1c1e1b;
+        color: rgb(244 246 241);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="photo"></div>
+    <div class="text">
+      <p class="eyebrow">15+ years · Porto Alegre, Brazil</p>
+      <h1>Matheus Jardim B.</h1>
+      <p class="role">Software architect · CTO · Professor</p>
+      <span class="url">matheusjardimb.com</span>
+    </div>
+  </body>
+</html>

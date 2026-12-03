@@ -21,7 +21,15 @@ unhooks:
     @echo "git hooks disabled"
 
 # Everything CI checks, plus what GitHub would reject. Runs on pre-push.
-check: fmt-check conflicts big-files
+check: fmt-check conflicts big-files dates-check
+
+# Fail if the no-JS fallback dates in index.html are more than 3 months old (mirrors the CI check)
+dates-check:
+    python3 scripts/check_dates.py
+
+# Rewrite the no-JS fallback dates in index.html to today's values
+dates:
+    python3 scripts/check_dates.py --fix
 
 # Serve the repo locally (needed: pages use /-rooted asset paths)
 serve port=port:
@@ -49,6 +57,10 @@ avatar photos out="assets/images/avatar":
 shot path="" port=port:
     google-chrome --headless=new --hide-scrollbars --window-size=1440,1000 --virtual-time-budget=4000 --screenshot=shot-desktop.png http://localhost:{{port}}/{{path}}
     google-chrome --headless=new --hide-scrollbars --window-size=390,1700 --virtual-time-budget=4000 --screenshot=shot-mobile.png http://localhost:{{port}}/{{path}}
+
+# Rebuild the social preview card (assets/images/og-card.png) from scripts/og-card.html
+og:
+    google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 --screenshot="$PWD/assets/images/og-card.png" "file://$PWD/scripts/og-card.html"
 
 # Fail if the branch history has files GitHub would reject (> 100 MB)
 big-files:

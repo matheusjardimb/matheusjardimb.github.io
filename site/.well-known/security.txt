@@ -1,0 +1,5 @@
+# Security contact for matheusjardimb.com
+Contact: https://github.com/matheusjardimb
+Expires: 2027-12-03T00:00:00.000Z
+Preferred-Languages: en, pt
+Canonical: https://matheusjardimb.com/.well-known/security.txt

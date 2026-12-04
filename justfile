@@ -70,6 +70,10 @@ py-fmt:
 links:
     lychee --config lychee.toml --root-dir "$PWD/site" --remap "https://matheusjardimb\.com/(.*) file://$PWD/site/\$1" site
 
+# Check that each SHA-pinned action in .github/workflows matches the tag in its comment (needs network; CI runs it)
+pins:
+    python3 scripts/check_action_pins.py
+
 # Fail if any tracked file has leftover merge-conflict markers (mirrors the CI check)
 conflicts:
     @! git grep -nE '^(<{7}|>{7})( |$)' -- . || { echo "Merge-conflict markers found above."; exit 1; }

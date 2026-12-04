@@ -79,6 +79,10 @@
       .btn:hover {
         background: var(--accent);
       }
+      .countdown {
+        font-size: 0.85rem;
+        margin: 20px 0 0;
+      }
       .btn:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 2px;
@@ -91,6 +95,24 @@
       <h1>Page not found</h1>
       <p>This page doesn't exist, or it has moved.</p>
       <a class="btn" href="/">Back to the home page</a>
+      <p class="countdown" hidden>
+        Redirecting in <span id="countdown">10</span>s…
+      </p>
     </main>
+    <script>
+      (function () {
+        var seconds = 10;
+        var el = document.getElementById("countdown");
+        el.parentNode.hidden = false;
+        var timer = setInterval(function () {
+          seconds -= 1;
+          el.textContent = seconds;
+          if (seconds <= 0) {
+            clearInterval(timer);
+            location.replace("/");
+          }
+        }, 1000);
+      })();
+    </script>
   </body>
 </html>

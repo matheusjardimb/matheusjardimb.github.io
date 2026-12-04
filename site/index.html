@@ -249,6 +249,12 @@
       #age {
         font-variant-numeric: tabular-nums;
       }
+      #age.infinite {
+        font-weight: 700;
+        color: var(--accent);
+        text-decoration: underline 2px;
+        text-underline-offset: 3px;
+      }
       .actions {
         display: flex;
         flex-wrap: wrap;
@@ -350,9 +356,6 @@
       }
       p {
         margin: 0 0 14px;
-      }
-      .muted {
-        color: var(--muted);
       }
 
       .work {
@@ -1385,9 +1388,16 @@
           "center",
         ];
         let lastMove = 0,
-          smiling = false;
+          smiling = false,
+          forever = false; // set by the Konami code: smile from then on
+        const rest = () => (forever ? "smile" : "center");
         setInterval(() => {
-          if (Date.now() - lastMove < 4000 || smiling || document.hidden)
+          if (
+            Date.now() - lastMove < 4000 ||
+            smiling ||
+            forever ||
+            document.hidden
+          )
             return;
           show(GLANCES[Math.floor(Math.random() * GLANCES.length)]);
         }, 2200);
@@ -1396,15 +1406,15 @@
           if (e.pointerType !== "mouse") return;
           preloadAll();
           lastMove = Date.now();
-          if (!smiling) show(frameFor(e.clientX, e.clientY));
+          if (!smiling && !forever) show(frameFor(e.clientX, e.clientY));
         });
         addEventListener("pointerdown", (e) => {
           preloadAll();
           lastMove = Date.now();
-          if (!smiling) show(frameFor(e.clientX, e.clientY));
+          if (!smiling && !forever) show(frameFor(e.clientX, e.clientY));
         });
         document.documentElement.addEventListener("pointerleave", () =>
-          show("center"),
+          show(rest()),
         );
 
         // Things worth smiling about.
@@ -1426,13 +1436,18 @@
           };
           const off = () => {
             smiling = false;
-            show("center");
+            show(rest());
           };
           el.addEventListener("pointerenter", on);
           el.addEventListener("pointerleave", off);
           el.addEventListener("focus", on);
           el.addEventListener("blur", off);
         }
+
+        addEventListener("konami", () => {
+          forever = true;
+          show("smile");
+        });
       })();
 
       /* ---------- live details ---------- */
@@ -1444,7 +1459,53 @@
           " years";
       };
       tickAge();
-      setInterval(tickAge, 1000);
+      const ageTimer = setInterval(tickAge, 1000);
+
+      /* ---------- toast ---------- */
+      const toast = document.getElementById("toast");
+      let toastTimer = 0;
+      const showToast = (msg) => {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+      };
+
+      /* ---------- easter egg: the Konami code ---------- */
+      console.log(
+        "%c↑ ↑ ↓ ↓ ← → ← → B A",
+        "font: 600 16px Inter, sans-serif; color: #888; letter-spacing: 2px",
+      );
+      console.log("Psst… try typing that on the page. 🎮");
+      (() => {
+        const CODE = [
+          "arrowup",
+          "arrowup",
+          "arrowdown",
+          "arrowdown",
+          "arrowleft",
+          "arrowright",
+          "arrowleft",
+          "arrowright",
+          "b",
+          "a",
+        ].join(" ");
+        let keys = [];
+        addEventListener("keydown", function onKey(e) {
+          keys = [...keys, e.key.toLowerCase()].slice(-10);
+          if (keys.join(" ") !== CODE) return;
+          removeEventListener("keydown", onKey);
+          clearInterval(ageTimer);
+          ageEl.textContent = "Infinite";
+          ageEl.classList.add("infinite");
+          dispatchEvent(new Event("konami"));
+          showToast("∞ Achievement unlocked: immortality");
+          console.log(
+            "%c∞ Achievement unlocked: immortality.",
+            "font-weight: bold",
+          );
+        });
+      })();
 
       // The HTML holds fallback values (for no-JS visitors and crawlers);
       // these overwrite them with the live figure.
@@ -1480,16 +1541,13 @@
       for (const el of document.querySelectorAll("[data-email]")) {
         el.textContent = email + " · ";
       }
-      const toast = document.getElementById("toast");
       emailBtn.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(email);
-          toast.textContent = "Email copied: " + email;
+          showToast("Email copied: " + email);
         } catch {
-          toast.textContent = email;
+          showToast(email);
         }
-        toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 2200);
       });
 
       /* ---------- print: expand every work card, then put them back ---------- */

@@ -60,7 +60,8 @@ The GIF above is recorded from the real page with `just avatar-gif` ([scripts/av
 
 Every pull request and push to `main` runs [ci.yml](.github/workflows/ci.yml): `just check` (the same recipe as the
 pre-push hook), lychee, and on pull requests Lighthouse CI against `site/` (scores, including accessibility, and byte
-budgets). It also runs weekly, to catch dead external links.
+budgets), plus a check that every SHA-pinned action matches the tag in its `# vX.Y.Z` comment
+(`just pins`). It also runs weekly, to catch dead external links and tags that were moved.
 
 Every push to `main` also runs [deploy.yml](.github/workflows/deploy.yml): it runs `just check`, then `just build`, which
 copies `site/` to `_site/` and stamps the dates that would otherwise go stale (sitemap `lastmod` and `humans.txt` from

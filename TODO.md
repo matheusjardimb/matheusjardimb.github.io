@@ -1,11 +1,5 @@
 # TODO
 
-## Before merging `v2`
-
-- [ ] Settings → Pages → Source: switch to "GitHub Actions" **before** merging (the repo root no longer has an `index.html`, so a branch deploy would publish a blank site); check the custom domain is still set there (Actions deploys ignore `CNAME`)
-- [ ] Settings → Code security: enable "Private vulnerability reporting" (`security.txt` now points to its form)
-- [ ] Squash the `wip` commits; protect `main` (require CI); consider Conventional Commits
-
 ## Features
 
 - [ ] Add PT/EN version toggle: separate URLs (`/` and `/pt/`) with `hreflang` links, not a client-side text swap, so both languages get indexed

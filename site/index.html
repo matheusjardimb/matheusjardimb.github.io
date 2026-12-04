@@ -72,16 +72,7 @@
     <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/assets/images/site.webmanifest" />
-    <meta
-      name="theme-color"
-      content="#f4f6f1"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#161815"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content="#f4f6f1" />
     <link
       rel="preload"
       href="/assets/fonts/inter-latin.woff2"
@@ -145,9 +136,9 @@
           U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
           U+2212, U+2215, U+FEFF, U+FFFD;
       }
-      /* Theme: light by default; dark when the OS asks for it, unless the
-         theme toggle has set data-theme on <html>. Dark is screen only, so
-         printing / "Save as PDF" is always the light resume. */
+      /* Theme: always light by default, whatever the OS prefers; dark only
+         when the theme toggle has set data-theme on <html>. Dark is screen
+         only, so printing / "Save as PDF" is always the light resume. */
       :root {
         --paper: rgb(244 246 241); /* sampled from the wall in the photos */
         --card: #fbfcf9;
@@ -160,11 +151,23 @@
         --backdrop: rgb(28 30 27 / 0.35);
         --logo-filter: none;
         --avatar-filter: none;
-        --avatar-mask: radial-gradient(
-          ellipse 58% 60% at 50% 44%,
-          #000 68%,
-          transparent 100%
-        );
+        /* Fade only a thin band along each edge, so the photo's
+           rectangular border melts into the page. */
+        --avatar-mask:
+          linear-gradient(
+            to right,
+            transparent,
+            #000 3%,
+            #000 97%,
+            transparent
+          ),
+          linear-gradient(
+            to bottom,
+            transparent,
+            #000 3%,
+            #000 97%,
+            transparent
+          );
 
         --dark-paper: #161815;
         --dark-card: #1e211d;
@@ -180,31 +183,25 @@
         /* The photos have a light wall behind them: dim them a little and
            fade them out inside the frame so they don't glow or show flat edges. */
         --dark-avatar-filter: brightness(0.85);
-        --dark-avatar-mask: radial-gradient(
-          ellipse 50% 54% at 50% 46%,
-          #000 50%,
-          transparent 100%
-        );
+        --dark-avatar-mask:
+          linear-gradient(
+            to right,
+            transparent,
+            #000 5%,
+            #000 95%,
+            transparent
+          ),
+          linear-gradient(
+            to bottom,
+            transparent,
+            #000 5%,
+            #000 95%,
+            transparent
+          );
 
         --serif: "Fraunces", Georgia, serif;
         --sans: "Inter", system-ui, sans-serif;
-        color-scheme: light dark;
-      }
-      @media screen and (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) {
-          --paper: var(--dark-paper);
-          --card: var(--dark-card);
-          --ink: var(--dark-ink);
-          --muted: var(--dark-muted);
-          --line: var(--dark-line);
-          --line-strong: var(--dark-line-strong);
-          --accent: var(--dark-accent);
-          --shadow: var(--dark-shadow);
-          --backdrop: var(--dark-backdrop);
-          --logo-filter: var(--dark-logo-filter);
-          --avatar-filter: var(--dark-avatar-filter);
-          --avatar-mask: var(--dark-avatar-mask);
-        }
+        color-scheme: only light;
       }
       @media screen {
         :root[data-theme="dark"] {
@@ -222,11 +219,8 @@
           --avatar-mask: var(--dark-avatar-mask);
         }
       }
-      /* A choice made with the toggle: "only" also stops mobile browsers'
-         forced dark modes from re-darkening the page after picking light. */
-      :root[data-theme="light"] {
-        color-scheme: only light;
-      }
+      /* "only" (here and on :root) also stops mobile browsers' forced dark
+         modes from re-darkening the light page. */
       @media screen {
         :root[data-theme="dark"] {
           color-scheme: only dark;
@@ -295,6 +289,9 @@
         filter: var(--avatar-filter);
         mask-image: var(--avatar-mask);
         -webkit-mask-image: var(--avatar-mask);
+        /* Keep only where both edge fades are opaque. */
+        mask-composite: intersect;
+        -webkit-mask-composite: source-in;
       }
       #avatar img {
         position: absolute;
@@ -822,7 +819,7 @@
         title="Ler em português"
         >🇧🇷</a
       >
-      <!-- Shown by the script: without JS the page just follows the OS theme. -->
+      <!-- Shown by the script: without JS the page just stays light. -->
       <button
         type="button"
         class="btn icon theme-toggle"
@@ -1793,26 +1790,23 @@
       (() => {
         const root = document.documentElement;
         const toggle = document.getElementById("theme-toggle");
-        const systemDark = matchMedia("(prefers-color-scheme: dark)");
-        const metas = document.querySelectorAll('meta[name="theme-color"]');
+        const meta = document.querySelector('meta[name="theme-color"]');
         const COLORS = { light: "#f4f6f1", dark: "#161815" };
-        const system = () => (systemDark.matches ? "dark" : "light");
-        const current = () => root.dataset.theme || system();
+        const current = () => root.dataset.theme || "light";
 
         const sync = () => {
           const theme = current();
           const label = T.switchTo(theme === "dark" ? T.light : T.dark);
           toggle.setAttribute("aria-label", label);
           toggle.title = label;
-          for (const meta of metas) meta.content = COLORS[theme];
+          meta.content = COLORS[theme];
         };
 
         toggle.addEventListener("click", () => {
           const next = current() === "dark" ? "light" : "dark";
-          // Choosing what the OS already says drops the override, so the
-          // page goes back to following the OS setting.
+          // Light is the default, so choosing it just drops the override.
           try {
-            if (next === system()) {
+            if (next === "light") {
               delete root.dataset.theme;
               localStorage.removeItem("theme");
             } else {
@@ -1824,7 +1818,6 @@
           }
           sync();
         });
-        systemDark.addEventListener("change", sync);
         sync();
         toggle.hidden = false;
       })();

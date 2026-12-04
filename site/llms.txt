@@ -3,6 +3,7 @@
 > Software architect, CTO and Computer Science professor based in Porto Alegre, Brazil. Building web and mobile products since 2010, mostly as technical lead of remote teams working for global companies.
 
 - Website (email via the "Copy email" button): https://matheusjardimb.com/
+- Website in Brazilian Portuguese: https://matheusjardimb.com/pt/
 - LinkedIn: https://www.linkedin.com/in/matheusjardimb/
 - GitHub: https://github.com/matheusjardimb
 - Stack Overflow: https://stackoverflow.com/users/1239006/matheusjardimb

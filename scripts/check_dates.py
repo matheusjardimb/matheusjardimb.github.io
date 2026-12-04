@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check (or fix) the fallback text in site/index.html's live date spans.
+"""Check (or fix) the fallback text in the pages' live date spans.
 
 The page's JS overwrites these spans on load; the text inside them is what
 no-JS visitors and crawlers see. This recomputes each value exactly like the
@@ -8,7 +8,10 @@ JS does and fails if the fallback is more than MAX_LAG months behind.
   <span data-since="2024-02">2 yrs 11 mos</span>   inclusive months, "x yrs y mos"
   <span data-years-since="2010-05">16</span>       full years
 
-Usage: check_dates.py [--fix] [file]   (stdlib only)
+The units follow the page's <html lang>: "yrs/mos" in English, "anos/meses"
+in Portuguese (site/pt/).
+
+Usage: check_dates.py [--fix] [file ...]   (stdlib only; default: both pages)
 """
 
 import re
@@ -17,6 +20,17 @@ from datetime import date
 from pathlib import Path
 
 MAX_LAG = 3  # months a fallback may trail today before the check fails
+DEFAULT_PATHS = ["site/index.html", "site/pt/index.html"]
+
+# Same wording as the page's JS (T.yr / T.mo).
+UNITS = {
+    "en": (lambda n: f"{n} yr{'s' if n > 1 else ''}", lambda n: f"{n} mo{'s' if n > 1 else ''}"),
+    "pt-BR": (
+        lambda n: f"{n} ano{'s' if n > 1 else ''}",
+        lambda n: f"{n} {'meses' if n > 1 else 'mês'}",
+    ),
+}
+LANG = re.compile(r'<html\s+lang="([^"]+)"')
 
 SPAN = re.compile(
     # Prettier may wrap the tag, so allow whitespace around the attribute and ">".
@@ -30,17 +44,14 @@ def months_between(y, m, today):
     return (today.year - y) * 12 + today.month - m
 
 
-def plural(n, unit):
-    return f"{n} {unit}{'s' if n > 1 else ''}"
-
-
-def value(kind, y, m, today):
+def value(kind, y, m, today, lang):
     """What the page's JS shows on `today`."""
     if kind == "years-since":
         return str(months_between(y, m, today) // 12)
     months = months_between(y, m, today) + 1
     yrs, mos = divmod(months, 12)
-    return " ".join(p for p in (yrs and plural(yrs, "yr"), mos and plural(mos, "mo")) if p)
+    yr, mo = UNITS[lang]
+    return " ".join(p for p in (yrs and yr(yrs), mos and mo(mos)) if p)
 
 
 def months_ago(today, k):
@@ -51,18 +62,29 @@ def months_ago(today, k):
 def main():
     args = sys.argv[1:]
     fix = "--fix" in args
-    paths = [a for a in args if a != "--fix"]
-    path = paths[0] if paths else "site/index.html"
-    today = date.today()
+    paths = [a for a in args if a != "--fix"] or DEFAULT_PATHS
+    failed = False
+    for path in paths:
+        failed |= process(path, fix)
+    if failed:
+        sys.exit(1)
 
+
+def process(path, fix):
+    """Check or fix one page; True if its fallbacks are stale."""
+    today = date.today()
     html = Path(path).read_text(encoding="utf-8")
+    lang_match = LANG.search(html)
+    lang = lang_match[1] if lang_match else "en"
+    if lang not in UNITS:
+        sys.exit(f"{path}: no date wording for lang={lang!r}")
     stale = []
 
     def check(match):
         kind, y, m = match["kind"], int(match["y"]), int(match["m"])
         text = match["text"].strip()
-        current = value(kind, y, m, today)
-        accepted = {value(kind, y, m, months_ago(today, k)) for k in range(MAX_LAG + 1)}
+        current = value(kind, y, m, today, lang)
+        accepted = {value(kind, y, m, months_ago(today, k), lang) for k in range(MAX_LAG + 1)}
         if text not in accepted:
             stale.append(f'  data-{kind}="{y}-{m:02d}": "{text}", expected "{current}"')
         return match[1] + current if fix else match[0]
@@ -81,9 +103,10 @@ def main():
         print(f"Fallback dates in {path} are more than {MAX_LAG} months old:")
         print("\n".join(stale))
         print("Run `just dates` to update them.")
-        sys.exit(1)
+        return True
     else:
-        print(f"Fallback dates are current ({count} checked).")
+        print(f"Fallback dates in {path} are current ({count} checked).")
+    return False
 
 
 if __name__ == "__main__":

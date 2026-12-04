@@ -2,7 +2,7 @@
 # Stamp the "last updated" dates of a site build from git history, so nobody
 # has to remember to bump them by hand.
 #
-#   sitemap.xml  <lastmod>      date of the last commit that changed index.html
+#   sitemap.xml  <lastmod>      date of the last commit that changed index.html or pt/index.html
 #   humans.txt   Last update:   date of the last commit that changed anything in the site
 #   .well-known/security.txt  Expires:  one year after the build (RFC 9116 asks for under a year)
 #
@@ -16,7 +16,7 @@ set -eu
 src=${1:?usage: stamp_dates.sh <source_dir> <build_dir>}
 out=${2:?usage: stamp_dates.sh <source_dir> <build_dir>}
 
-page=$(git log -1 --format=%cs -- "$src/index.html")
+page=$(git log -1 --format=%cs -- "$src/index.html" "$src/pt/index.html")
 site=$(git log -1 --format=%cs -- "$src")
 if [ -z "$page" ] || [ -z "$site" ]; then
   echo "No commits found for $src/ (shallow clone, or not committed yet?)" >&2
@@ -29,7 +29,7 @@ expires=$(python3 -c 'from datetime import date, timedelta; print(date.today() +
 sed -i "s|^Expires: .*|Expires: ${expires}T00:00:00.000Z|" "$out/.well-known/security.txt"
 
 # Fail loudly if a file stopped matching, instead of publishing a stale date.
-grep -q "<lastmod>$page</lastmod>" "$out/sitemap.xml"
+[ "$(grep -c "<lastmod>$page</lastmod>" "$out/sitemap.xml")" -eq 2 ]
 grep -q "^Last update: $(echo "$site" | tr - /)" "$out/humans.txt"
 grep -q "^Expires: ${expires}T" "$out/.well-known/security.txt"
 echo "Stamped sitemap.xml lastmod=$page, humans.txt last update=$site, security.txt expires=$expires"

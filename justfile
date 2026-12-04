@@ -23,13 +23,13 @@ unhooks:
 # Everything CI checks, plus what GitHub would reject. Runs on pre-push.
 check: fmt-check html-check py-check conflicts big-files
 
-# Report whether the no-JS fallback dates in site/index.html are more than 3 months old.
+# Report whether the no-JS fallback dates in site/index.html and site/pt/index.html are more than 3 months old.
 # Not part of `check`: `just build` stamps current values into what gets published, so stale
 # ones in site/ never reach visitors and shouldn't fail CI or block a deploy.
 dates-check:
     python3 scripts/check_dates.py
 
-# Rewrite the no-JS fallback dates in site/index.html to today's values
+# Rewrite the no-JS fallback dates in both pages to today's values
 dates:
     python3 scripts/check_dates.py --fix
 
@@ -37,7 +37,7 @@ dates:
 build:
     rm -rf _site && cp -r site _site
     scripts/stamp_dates.sh site _site
-    python3 scripts/check_dates.py --fix _site/index.html
+    python3 scripts/check_dates.py --fix _site/index.html _site/pt/index.html
 
 # Serve site/ locally (needed: pages use /-rooted asset paths)
 serve port=port:
@@ -69,6 +69,10 @@ py-fmt:
 # Check every link in site/ with lychee (needs lychee; CI also runs this weekly). Own-domain links are checked against site/.
 links:
     lychee --config lychee.toml --root-dir "$PWD/site" --remap "https://matheusjardimb\.com/(.*) file://$PWD/site/\$1" site
+
+# Check that each SHA-pinned action in .github/workflows matches the tag in its comment (needs network; CI runs it)
+pins:
+    python3 scripts/check_action_pins.py
 
 # Fail if any tracked file has leftover merge-conflict markers (mirrors the CI check)
 conflicts:

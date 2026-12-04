@@ -3,7 +3,6 @@
 ## Features
 
 - [ ] Downloadable CV: generate `cv.pdf` from the print stylesheet with headless Chrome in the deploy workflow, and link it from the sidebar
-- [ ] Back up the claims with links: patents on Google Patents, the Google award announcement, store/project pages
 - [ ] Add 2–3 short testimonials (e.g. LinkedIn recommendations)
 - [ ] Optional: a "Writing / Talks / Teaching" section, if there is material for it
 

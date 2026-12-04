@@ -7,17 +7,21 @@
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#f4f6f1" />
+    <meta
+      name="theme-color"
+      content="#f4f6f1"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#161815"
+      media="(prefers-color-scheme: dark)"
+    />
     <script>
       try {
         const theme = localStorage.getItem("theme");
         if (theme === "light" || theme === "dark") {
           document.documentElement.dataset.theme = theme;
-          if (theme === "dark") {
-            document
-              .querySelector('meta[name="theme-color"]')
-              .setAttribute("content", "#161815");
-          }
         }
       } catch {}
     </script>
@@ -38,7 +42,7 @@
         font-display: swap;
         src: url("/assets/fonts/inter-latin.woff2") format("woff2");
       }
-      /* Same palette as index.html: light unless the theme toggle chose dark. */
+      /* Same palette as index.html; honours the theme toggle's choice. */
       :root {
         --paper: rgb(244 246 241);
         --ink: #1c1e1b;
@@ -48,7 +52,15 @@
         --dark-ink: #e6e9e2;
         --dark-muted: #9ea398;
         --dark-accent: #e07a4f;
-        color-scheme: only light;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --paper: var(--dark-paper);
+          --ink: var(--dark-ink);
+          --muted: var(--dark-muted);
+          --accent: var(--dark-accent);
+        }
       }
       :root[data-theme="dark"] {
         --paper: var(--dark-paper);
@@ -56,6 +68,9 @@
         --muted: var(--dark-muted);
         --accent: var(--dark-accent);
         color-scheme: only dark;
+      }
+      :root[data-theme="light"] {
+        color-scheme: only light;
       }
       body {
         margin: 0;

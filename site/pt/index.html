@@ -636,6 +636,10 @@
         white-space: nowrap;
         font-size: 0.85rem;
       }
+      .certs .etc {
+        color: var(--muted);
+        font-style: italic;
+      }
 
       footer {
         color: var(--muted);
@@ -738,9 +742,88 @@
           columns: 1;
         }
       }
+      /* ---------- mobile: once the photo scrolls away, a small one stays on top ---------- */
+      .minibar {
+        display: none;
+      }
+      @media screen and (max-width: 900px) {
+        .minibar {
+          position: fixed;
+          inset: 0 0 auto;
+          z-index: 9; /* under .corner, whose buttons sit at its right end */
+          height: 84px;
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          padding: 0 116px 0 20px;
+          background: color-mix(in srgb, var(--paper) 90%, transparent);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          border-bottom: 1px solid var(--line);
+          transform: translateY(-100%);
+          visibility: hidden;
+          transition:
+            transform 0.2s ease-out,
+            visibility 0.2s;
+        }
+        .stuck .minibar {
+          transform: none;
+          visibility: visible;
+        }
+        .stuck .corner {
+          position: fixed;
+          top: 23px; /* centred in the bar */
+          animation: drop 0.2s ease-out;
+        }
+      }
+      @keyframes drop {
+        from {
+          transform: translateY(-84px);
+        }
+      }
+      .mini {
+        position: relative;
+        flex: none;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        filter: var(--avatar-filter);
+      }
+      /* Crop the 520×630 frame to the head: face centre at (50%, 42%). */
+      .mini img {
+        position: absolute;
+        left: -15%;
+        top: -16%;
+        width: 130%;
+        height: auto;
+      }
+      .minibar div:last-child {
+        min-width: 0;
+      }
+      .minibar b,
+      .minibar span {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .minibar b {
+        font: 600 1.2rem/1.25 var(--serif);
+      }
+      .minibar span {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
       @media (prefers-reduced-motion: reduce) {
         #avatar img {
           transition: none;
+        }
+        .minibar,
+        .stuck .corner {
+          transition: none;
+          animation: none;
         }
         #so-modal[open] {
           animation: none;
@@ -1017,7 +1100,7 @@
                   decoding="async"
                 />
                 <h3>Globo</h3>
-                <span class="when">2017–2018 · 2021–atual</span>
+                <span class="when">2017–2018 · 2021–2025</span>
                 <span class="tagline">
                   Líder técnico e gerente de projeto de aplicações web acessadas
                   milhares de vezes por dia.
@@ -1276,7 +1359,7 @@
                 <h3>
                   Pós-graduação, Segurança em blockchain e smart contracts
                 </h3>
-                <div class="sub">Anhanguera Educacional</div>
+                <div class="sub">Anhanguera</div>
               </div>
             </li>
             <li>
@@ -1307,20 +1390,30 @@
           <p class="eyebrow">Patentes</p>
           <ol class="timeline">
             <li>
-              <span class="when">fev 2019<br />US-2019-0049915-A1</span>
+              <span class="when">fev 2019<br />US20190049915A1</span>
               <div>
                 <h3>
-                  System and method for processing consumer data in electrical
-                  grids
+                  <a
+                    href="https://patents.google.com/patent/US20190049915A1/en"
+                    target="_blank"
+                    rel="noopener"
+                    >System and method for processing consumer data in
+                    electrical grids</a
+                  >
                 </h3>
               </div>
             </li>
             <li>
-              <span class="when">abr 2019<br />BR-102018016250-0-A2</span>
+              <span class="when">abr 2019<br />BR102018016250A2</span>
               <div>
                 <h3>
-                  Sistema e método para processamento de dados de consumidor em
-                  rede elétrica
+                  <a
+                    href="https://patents.google.com/patent/BR102018016250A2/pt"
+                    target="_blank"
+                    rel="noopener"
+                    >Sistema e método para processamento de dados de consumidor
+                    em rede elétrica</a
+                  >
                 </h3>
               </div>
             </li>
@@ -1450,6 +1543,7 @@
                 >Docker &amp; Kubernetes</a
               ><span>dez 2021</span>
             </li>
+            <li class="etc">e muito mais…</li>
           </ul>
         </section>
 
@@ -1552,6 +1646,31 @@
           imgs[name] = img;
         }
 
+        // Mobile: once the big photo scrolls away, a small copy stays at the top
+        // (built here, so it only exists when the face can move).
+        const bar = document.createElement("div");
+        bar.className = "minibar";
+        bar.setAttribute("aria-hidden", "true");
+        bar.innerHTML =
+          '<div class="mini"><img alt="" width="520" height="630" /></div><div><b></b><span></span></div>';
+        const miniBox = bar.querySelector(".mini");
+        const mini = miniBox.querySelector("img");
+        mini.src = imgs.center.src;
+        bar.querySelector("b").textContent =
+          document.querySelector(".side h1").textContent;
+        bar.querySelector("span").textContent =
+          document.querySelector(".side .role").textContent;
+        document.body.prepend(bar);
+        const narrow = matchMedia("(max-width: 900px)");
+        let stuck = false;
+        new IntersectionObserver(
+          ([e]) => {
+            stuck = !e.isIntersecting && e.boundingClientRect.top < 0;
+            document.body.classList.toggle("stuck", stuck);
+          },
+          { rootMargin: "-84px 0px 0px 0px" }, // the bar's height
+        ).observe(box);
+
         // Frames load on demand; all of them on the first pointer interaction.
         const load = (img) => {
           if (!img.src) img.src = img.dataset.src;
@@ -1586,15 +1705,29 @@
           imgs[name].classList.add("on");
           const prev = shown;
           shown = imgs[name];
+          mini.src = shown.src;
+          mini.style.transform = shown.style.transform;
           dropPrev = setTimeout(() => prev?.classList.remove("prev"), 120);
         };
 
         function frameFor(px, py) {
-          const r = box.getBoundingClientRect();
-          const ox = px - (r.left + r.width * FACE.x);
-          const oy = r.top + r.height * FACE.y - py;
+          // Look from whichever face is on screen: the big one, or the small one on top.
+          let cx, cy, smileR;
+          if (stuck && narrow.matches) {
+            const m = miniBox.getBoundingClientRect();
+            cx = m.left + m.width / 2;
+            cy = m.top + m.height / 2;
+            smileR = m.width * 0.6;
+          } else {
+            const r = box.getBoundingClientRect();
+            cx = r.left + r.width * FACE.x;
+            cy = r.top + r.height * FACE.y;
+            smileR = r.width * 0.2;
+          }
+          const ox = px - cx;
+          const oy = cy - py;
           const dist = Math.hypot(ox, oy);
-          if (dist < r.width * 0.2) return "smile";
+          if (dist < smileR) return "smile";
           const m = Math.min(
             dist / (Math.max(innerWidth, innerHeight) * 0.35),
             1,
@@ -1639,20 +1772,44 @@
           show(GLANCES[Math.floor(Math.random() * GLANCES.length)]);
         }, 2200);
 
+        // A mouse is followed while it hovers. Touch has no hover: look where the
+        // finger is, hold that gaze a moment after it lifts, then come back to rest.
+        const HOLD = 1500;
+        let holdTimer = 0;
+        const lookAt = (x, y) => {
+          preloadAll();
+          clearTimeout(holdTimer);
+          lastMove = Date.now();
+          if (!smiling && !forever) show(frameFor(x, y));
+        };
+        const holdThenRest = () => {
+          clearTimeout(holdTimer);
+          lastMove = Date.now();
+          holdTimer = setTimeout(() => smiling || show(rest()), HOLD);
+        };
         addEventListener("pointermove", (e) => {
-          if (e.pointerType !== "mouse") return;
-          preloadAll();
-          lastMove = Date.now();
-          if (!smiling && !forever) show(frameFor(e.clientX, e.clientY));
+          // Touch moves only while the finger is down (until a scroll takes over).
+          if (e.pointerType === "mouse" || e.buttons)
+            lookAt(e.clientX, e.clientY);
         });
-        addEventListener("pointerdown", (e) => {
-          preloadAll();
-          lastMove = Date.now();
-          if (!smiling && !forever) show(frameFor(e.clientX, e.clientY));
+        addEventListener("pointerdown", (e) => lookAt(e.clientX, e.clientY));
+        for (const type of ["pointerup", "pointercancel"])
+          addEventListener(
+            type,
+            (e) => e.pointerType !== "mouse" && holdThenRest(),
+          );
+        // Touch pointers "leave" right after every tap: only a mouse really leaves.
+        document.documentElement.addEventListener("pointerleave", (e) => {
+          if (e.pointerType === "mouse") show(rest());
         });
-        document.documentElement.addEventListener("pointerleave", () =>
-          show(rest()),
-        );
+        // Buttons pressed from the keyboard get a glance too.
+        for (const el of document.querySelectorAll(".corner .btn"))
+          el.addEventListener("click", (e) => {
+            if (e.detail) return; // a real pointer click: already looked there
+            const r = el.getBoundingClientRect();
+            lookAt(r.left + r.width / 2, r.top + r.height / 2);
+            holdThenRest();
+          });
 
         // Things worth smiling about.
         for (const el of document.querySelectorAll("[data-smile]")) {
@@ -1676,7 +1833,11 @@
             show(rest());
           };
           el.addEventListener("pointerenter", on);
-          el.addEventListener("pointerleave", off);
+          // A tap "leaves" at once: on touch, Ada stays until focus moves on.
+          el.addEventListener(
+            "pointerleave",
+            (e) => e.pointerType === "mouse" && off(),
+          );
           el.addEventListener("focus", on);
           el.addEventListener("blur", off);
         }
@@ -1715,8 +1876,13 @@
         ];
         const mine = fields.map((el) => el.textContent);
         const hers = ["Ada F. B.", T.adaRole, T.adaBuilding];
+        // The mobile top bar (if the script built one) mirrors name and role.
+        const bar = [".minibar b", ".minibar span"].map((s) =>
+          document.querySelector(s),
+        );
         const set = (texts, born) => {
           fields.forEach((el, i) => (el.textContent = texts[i]));
+          bar.forEach((el, i) => el && (el.textContent = texts[i]));
           birth = born;
           tickAge();
         };
@@ -1724,7 +1890,11 @@
           const on = () => set(hers, ADA_BIRTH);
           const off = () => set(mine, BIRTH);
           el.addEventListener("pointerenter", on);
-          el.addEventListener("pointerleave", off);
+          // A tap "leaves" at once: on touch, Ada stays until focus moves on.
+          el.addEventListener(
+            "pointerleave",
+            (e) => e.pointerType === "mouse" && off(),
+          );
           el.addEventListener("focus", on);
           el.addEventListener("blur", off);
         }

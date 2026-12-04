@@ -174,7 +174,7 @@
             to bottom,
             transparent,
             #000 3%,
-            #000 97%,
+            #000 80%,
             transparent
           );
 
@@ -204,7 +204,7 @@
             to bottom,
             transparent,
             #000 5%,
-            #000 95%,
+            #000 75%,
             transparent
           );
 
@@ -883,7 +883,7 @@
         <ul class="facts">
           <li><b>Mora em</b> Porto Alegre, Brasil</li>
           <li><b>Idade</b> <span id="age">—</span></li>
-          <li><b>Criando</b> desde 2010</li>
+          <li><b>Criando</b> <span id="building">desde 2010</span></li>
         </ul>
         <div class="actions">
           <button
@@ -1491,6 +1491,8 @@
       const T = {
         en: {
           years: "years",
+          adaRole: "Full-stack baby",
+          adaBuilding: "not much yet",
           infinite: "Infinite",
           immortal: "∞ Achievement unlocked: immortality",
           psst: "Psst… try typing that on the page. 🎮",
@@ -1503,6 +1505,8 @@
         },
         "pt-BR": {
           years: "anos",
+          adaRole: "Bebê full-stack",
+          adaBuilding: "pouca coisa ainda",
           infinite: "Infinita",
           immortal: "∞ Conquista desbloqueada: imortalidade",
           psst: "Psiu… tente digitar isso na página. 🎮",
@@ -1685,9 +1689,12 @@
 
       /* ---------- live details ---------- */
       const BIRTH = new Date(1991, 6, 24, 15);
+      const ADA_BIRTH = new Date(2026, 0, 23);
+      let birth = BIRTH;
       const ageEl = document.getElementById("age");
       const tickAge = () => {
-        const years = (Date.now() - BIRTH) / (1000 * 60 * 60 * 24 * 365.25);
+        if (ageEl.classList.contains("infinite")) return;
+        const years = (Date.now() - birth) / (1000 * 60 * 60 * 24 * 365.25);
         ageEl.textContent =
           years.toLocaleString(LANG, {
             minimumFractionDigits: 8,
@@ -1698,6 +1705,30 @@
       };
       tickAge();
       const ageTimer = setInterval(tickAge, 1000);
+
+      // Hovering Ada's name shows her details in the sidebar too.
+      (() => {
+        const fields = [
+          document.querySelector(".side h1"),
+          document.querySelector(".side .role"),
+          document.getElementById("building"),
+        ];
+        const mine = fields.map((el) => el.textContent);
+        const hers = ["Ada F. B.", T.adaRole, T.adaBuilding];
+        const set = (texts, born) => {
+          fields.forEach((el, i) => (el.textContent = texts[i]));
+          birth = born;
+          tickAge();
+        };
+        for (const el of document.querySelectorAll("[data-ada]")) {
+          const on = () => set(hers, ADA_BIRTH);
+          const off = () => set(mine, BIRTH);
+          el.addEventListener("pointerenter", on);
+          el.addEventListener("pointerleave", off);
+          el.addEventListener("focus", on);
+          el.addEventListener("blur", off);
+        }
+      })();
 
       /* ---------- toast ---------- */
       const toast = document.getElementById("toast");

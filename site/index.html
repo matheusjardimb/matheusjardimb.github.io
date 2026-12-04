@@ -20,6 +20,7 @@
     <meta property="og:url" content="https://matheusjardimb.com/" />
     <meta property="og:site_name" content="Matheus Jardim B." />
     <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="pt_BR" />
     <meta
       property="og:image"
       content="https://matheusjardimb.com/assets/images/og-card.jpg"
@@ -33,6 +34,17 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://matheusjardimb.com/" />
+    <link rel="alternate" hreflang="en" href="https://matheusjardimb.com/" />
+    <link
+      rel="alternate"
+      hreflang="pt-BR"
+      href="https://matheusjardimb.com/pt/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://matheusjardimb.com/"
+    />
     <link rel="author" href="/humans.txt" type="text/plain" />
     <script type="application/ld+json">
       {
@@ -60,7 +72,16 @@
     <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
     <link rel="manifest" href="/assets/images/site.webmanifest" />
-    <meta name="theme-color" content="#f4f6f1" />
+    <meta
+      name="theme-color"
+      content="#f4f6f1"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#161815"
+      media="(prefers-color-scheme: dark)"
+    />
     <link
       rel="preload"
       href="/assets/fonts/inter-latin.woff2"
@@ -89,6 +110,16 @@
       }
     </script>
 
+    <!-- Apply a saved theme choice before first paint (toggle at end of body). -->
+    <script>
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch {}
+    </script>
+
     <style>
       /* Self-hosted variable fonts (OFL), Latin subset from Google Fonts.
          Licenses in /assets/fonts/. */
@@ -114,15 +145,92 @@
           U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
           U+2212, U+2215, U+FEFF, U+FFFD;
       }
+      /* Theme: light by default; dark when the OS asks for it, unless the
+         theme toggle has set data-theme on <html>. Dark is screen only, so
+         printing / "Save as PDF" is always the light resume. */
       :root {
         --paper: rgb(244 246 241); /* sampled from the wall in the photos */
         --card: #fbfcf9;
         --ink: #1c1e1b;
         --muted: #62675f;
         --line: #dfe3da;
+        --line-strong: #c8cdc1;
         --accent: #b4532a;
+        --shadow: rgb(28 30 27 / 0.18);
+        --backdrop: rgb(28 30 27 / 0.35);
+        --logo-filter: none;
+        --avatar-filter: none;
+        --avatar-mask: radial-gradient(
+          ellipse 58% 60% at 50% 44%,
+          #000 68%,
+          transparent 100%
+        );
+
+        --dark-paper: #161815;
+        --dark-card: #1e211d;
+        --dark-ink: #e6e9e2;
+        --dark-muted: #9ea398;
+        --dark-line: #2f332d;
+        --dark-line-strong: #474c44;
+        --dark-accent: #e07a4f;
+        --dark-shadow: rgb(0 0 0 / 0.5);
+        --dark-backdrop: rgb(0 0 0 / 0.55);
+        /* The company logos are black silhouettes: turn them light. */
+        --dark-logo-filter: invert(0.9);
+        /* The photos have a light wall behind them: dim them a little and
+           fade them out inside the frame so they don't glow or show flat edges. */
+        --dark-avatar-filter: brightness(0.85);
+        --dark-avatar-mask: radial-gradient(
+          ellipse 50% 54% at 50% 46%,
+          #000 50%,
+          transparent 100%
+        );
+
         --serif: "Fraunces", Georgia, serif;
         --sans: "Inter", system-ui, sans-serif;
+        color-scheme: light dark;
+      }
+      @media screen and (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --paper: var(--dark-paper);
+          --card: var(--dark-card);
+          --ink: var(--dark-ink);
+          --muted: var(--dark-muted);
+          --line: var(--dark-line);
+          --line-strong: var(--dark-line-strong);
+          --accent: var(--dark-accent);
+          --shadow: var(--dark-shadow);
+          --backdrop: var(--dark-backdrop);
+          --logo-filter: var(--dark-logo-filter);
+          --avatar-filter: var(--dark-avatar-filter);
+          --avatar-mask: var(--dark-avatar-mask);
+        }
+      }
+      @media screen {
+        :root[data-theme="dark"] {
+          --paper: var(--dark-paper);
+          --card: var(--dark-card);
+          --ink: var(--dark-ink);
+          --muted: var(--dark-muted);
+          --line: var(--dark-line);
+          --line-strong: var(--dark-line-strong);
+          --accent: var(--dark-accent);
+          --shadow: var(--dark-shadow);
+          --backdrop: var(--dark-backdrop);
+          --logo-filter: var(--dark-logo-filter);
+          --avatar-filter: var(--dark-avatar-filter);
+          --avatar-mask: var(--dark-avatar-mask);
+        }
+      }
+      /* A choice made with the toggle: "only" also stops mobile browsers'
+         forced dark modes from re-darkening the page after picking light. */
+      :root[data-theme="light"] {
+        color-scheme: only light;
+      }
+      @media screen {
+        :root[data-theme="dark"] {
+          color-scheme: only dark;
+        }
       }
       * {
         box-sizing: border-box;
@@ -146,8 +254,10 @@
         );
         text-underline-offset: 3px;
       }
-      a:hover {
-        color: var(--accent);
+      @media (hover: hover) {
+        a:hover {
+          color: var(--accent);
+        }
       }
       h1,
       h2,
@@ -182,16 +292,9 @@
         width: 100%;
         aspect-ratio: 520 / 630;
         margin-bottom: -24px;
-        mask-image: radial-gradient(
-          ellipse 58% 60% at 50% 44%,
-          #000 68%,
-          transparent 100%
-        );
-        -webkit-mask-image: radial-gradient(
-          ellipse 58% 60% at 50% 44%,
-          #000 68%,
-          transparent 100%
-        );
+        filter: var(--avatar-filter);
+        mask-image: var(--avatar-mask);
+        -webkit-mask-image: var(--avatar-mask);
       }
       #avatar img {
         position: absolute;
@@ -270,9 +373,11 @@
         cursor: pointer;
         text-decoration: none;
       }
-      .btn:hover {
-        border-color: var(--ink);
-        color: var(--ink);
+      @media (hover: hover) {
+        .btn:hover {
+          border-color: var(--ink);
+          color: var(--ink);
+        }
       }
       .btn.icon {
         display: inline-flex;
@@ -286,10 +391,43 @@
         height: 18px;
         fill: currentColor;
       }
-      .btn.icon:hover {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: var(--paper);
+      @media (hover: hover) {
+        .btn.icon:hover {
+          background: var(--accent);
+          border-color: var(--accent);
+          color: var(--paper);
+        }
+      }
+      /* Top-right corner: language link + theme toggle */
+      .corner {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        z-index: 10; /* above the avatar, which overlaps this corner on mobile */
+        display: flex;
+        gap: 8px;
+      }
+      .btn.lang {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        font-size: 1.15rem;
+        line-height: 1;
+      }
+      @media (hover: hover) {
+        .btn.lang:hover {
+          background: var(--accent);
+          border-color: var(--accent);
+          color: var(--paper);
+        }
+      }
+      .theme-toggle svg circle {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
       }
       .btn.with-icon {
         display: inline-flex;
@@ -310,9 +448,11 @@
         color: var(--paper);
         border-color: var(--ink);
       }
-      .btn.primary:hover {
-        background: var(--accent);
-        border-color: var(--accent);
+      @media (hover: hover) {
+        .btn.primary:hover {
+          background: var(--accent);
+          border-color: var(--accent);
+        }
       }
       /* Keyboard focus only (not mouse clicks): a clear ring on anything interactive */
       a:focus-visible,
@@ -370,9 +510,13 @@
         padding: 18px 20px;
         transition: border-color 0.2s;
       }
-      .work details:hover,
       .work details[open] {
-        border-color: #c8cdc1;
+        border-color: var(--line-strong);
+      }
+      @media (hover: hover) {
+        .work details:hover {
+          border-color: var(--line-strong);
+        }
       }
       .work details[open] {
         grid-column: 1 / -1;
@@ -393,6 +537,7 @@
         height: 44px;
         object-fit: contain;
         grid-row: span 2;
+        filter: var(--logo-filter);
       }
       .work summary h3 {
         font-size: 1.15rem;
@@ -501,10 +646,10 @@
         padding: 28px 28px 24px;
         width: min(90vw, 360px);
         text-align: center;
-        box-shadow: 0 20px 60px rgb(28 30 27 / 0.18);
+        box-shadow: 0 20px 60px var(--shadow);
       }
       #so-modal::backdrop {
-        background: rgb(28 30 27 / 0.35);
+        background: var(--backdrop);
         backdrop-filter: blur(2px);
       }
       #so-modal[open] {
@@ -600,6 +745,7 @@
         }
         #avatar,
         .actions,
+        .corner,
         #toast,
         #so-modal {
           display: none;
@@ -665,6 +811,32 @@
     </style>
   </head>
   <body>
+    <div class="corner">
+      <!-- A plain link: each language has its own URL, so both get indexed. -->
+      <a
+        class="btn lang"
+        href="/pt/"
+        hreflang="pt-BR"
+        lang="pt-BR"
+        aria-label="Ler em português"
+        title="Ler em português"
+        >🇧🇷</a
+      >
+      <!-- Shown by the script: without JS the page just follows the OS theme. -->
+      <button
+        type="button"
+        class="btn icon theme-toggle"
+        id="theme-toggle"
+        aria-label="Switch theme"
+        title="Switch theme"
+        hidden
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 3a9 9 0 0 1 0 18z" />
+        </svg>
+      </button>
+    </div>
     <div class="layout">
       <aside class="side">
         <div
@@ -684,7 +856,7 @@
         <h1>Matheus Jardim B.</h1>
         <p class="role">Software architect · CTO · Professor</p>
         <ul class="facts">
-          <li><b>Based in</b> Porto Alegre, Brazil 🇧🇷</li>
+          <li><b>Based in</b> Porto Alegre, Brazil</li>
           <li><b>Age</b> <span id="age">—</span></li>
           <li><b>Building</b> since 2010</li>
         </ul>
@@ -1282,6 +1454,35 @@
     <script>
       "use strict";
 
+      /* ---------- strings: the script is the same on / and /pt/ ---------- */
+      const LANG = document.documentElement.lang;
+      const T = {
+        en: {
+          years: "years",
+          infinite: "Infinite",
+          immortal: "∞ Achievement unlocked: immortality",
+          psst: "Psst… try typing that on the page. 🎮",
+          copied: "Email copied: ",
+          yr: (n) => `${n} yr${n > 1 ? "s" : ""}`,
+          mo: (n) => `${n} mo${n > 1 ? "s" : ""}`,
+          switchTo: (t) => `Switch to ${t} theme`,
+          light: "light",
+          dark: "dark",
+        },
+        "pt-BR": {
+          years: "anos",
+          infinite: "Infinita",
+          immortal: "∞ Conquista desbloqueada: imortalidade",
+          psst: "Psiu… tente digitar isso na página. 🎮",
+          copied: "E-mail copiado: ",
+          yr: (n) => `${n} ano${n > 1 ? "s" : ""}`,
+          mo: (n) => `${n} ${n > 1 ? "meses" : "mês"}`,
+          switchTo: (t) => `Mudar para o tema ${t}`,
+          light: "claro",
+          dark: "escuro",
+        },
+      }[LANG];
+
       /* ---------- avatar that looks at the cursor ---------- */
       (() => {
         // [file, flipX, dx, dy]: gaze from the viewer's side (dy > 0 = up).
@@ -1454,9 +1655,14 @@
       const BIRTH = new Date(1991, 6, 24, 15);
       const ageEl = document.getElementById("age");
       const tickAge = () => {
+        const years = (Date.now() - BIRTH) / (1000 * 60 * 60 * 24 * 365.25);
         ageEl.textContent =
-          ((Date.now() - BIRTH) / (1000 * 60 * 60 * 24 * 365.25)).toFixed(8) +
-          " years";
+          years.toLocaleString(LANG, {
+            minimumFractionDigits: 8,
+            maximumFractionDigits: 8,
+          }) +
+          " " +
+          T.years;
       };
       tickAge();
       const ageTimer = setInterval(tickAge, 1000);
@@ -1476,7 +1682,7 @@
         "%c↑ ↑ ↓ ↓ ← → ← → B A",
         "font: 600 16px Inter, sans-serif; color: #888; letter-spacing: 2px",
       );
-      console.log("Psst… try typing that on the page. 🎮");
+      console.log(T.psst);
       (() => {
         const CODE = [
           "arrowup",
@@ -1496,14 +1702,11 @@
           if (keys.join(" ") !== CODE) return;
           removeEventListener("keydown", onKey);
           clearInterval(ageTimer);
-          ageEl.textContent = "Infinite";
+          ageEl.textContent = T.infinite;
           ageEl.classList.add("infinite");
           dispatchEvent(new Event("konami"));
-          showToast("∞ Achievement unlocked: immortality");
-          console.log(
-            "%c∞ Achievement unlocked: immortality.",
-            "font-weight: bold",
-          );
+          showToast(T.immortal);
+          console.log(`%c${T.immortal}.`, "font-weight: bold");
         });
       })();
 
@@ -1523,10 +1726,7 @@
         const months = monthsSince(el.dataset.since, 1);
         const yrs = Math.floor(months / 12),
           mos = months % 12;
-        el.textContent = [
-          yrs && `${yrs} yr${yrs > 1 ? "s" : ""}`,
-          mos && `${mos} mo${mos > 1 ? "s" : ""}`,
-        ]
+        el.textContent = [yrs && T.yr(yrs), mos && T.mo(mos)]
           .filter(Boolean)
           .join(" ");
       }
@@ -1544,7 +1744,7 @@
       emailBtn.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(email);
-          showToast("Email copied: " + email);
+          showToast(T.copied + email);
         } catch {
           showToast(email);
         }
@@ -1588,6 +1788,46 @@
           e.clientY <= r.bottom;
         if (!inside) soModal.close();
       });
+
+      /* ---------- theme toggle: flips light/dark, remembers the choice ---------- */
+      (() => {
+        const root = document.documentElement;
+        const toggle = document.getElementById("theme-toggle");
+        const systemDark = matchMedia("(prefers-color-scheme: dark)");
+        const metas = document.querySelectorAll('meta[name="theme-color"]');
+        const COLORS = { light: "#f4f6f1", dark: "#161815" };
+        const system = () => (systemDark.matches ? "dark" : "light");
+        const current = () => root.dataset.theme || system();
+
+        const sync = () => {
+          const theme = current();
+          const label = T.switchTo(theme === "dark" ? T.light : T.dark);
+          toggle.setAttribute("aria-label", label);
+          toggle.title = label;
+          for (const meta of metas) meta.content = COLORS[theme];
+        };
+
+        toggle.addEventListener("click", () => {
+          const next = current() === "dark" ? "light" : "dark";
+          // Choosing what the OS already says drops the override, so the
+          // page goes back to following the OS setting.
+          try {
+            if (next === system()) {
+              delete root.dataset.theme;
+              localStorage.removeItem("theme");
+            } else {
+              root.dataset.theme = next;
+              localStorage.setItem("theme", next);
+            }
+          } catch {
+            root.dataset.theme = next;
+          }
+          sync();
+        });
+        systemDark.addEventListener("change", sync);
+        sync();
+        toggle.hidden = false;
+      })();
     </script>
   </body>
 </html>

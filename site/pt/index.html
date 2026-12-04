@@ -1639,20 +1639,44 @@
           show(GLANCES[Math.floor(Math.random() * GLANCES.length)]);
         }, 2200);
 
+        // A mouse is followed while it hovers. Touch has no hover: look where the
+        // finger is, hold that gaze a moment after it lifts, then come back to rest.
+        const HOLD = 1500;
+        let holdTimer = 0;
+        const lookAt = (x, y) => {
+          preloadAll();
+          clearTimeout(holdTimer);
+          lastMove = Date.now();
+          if (!smiling && !forever) show(frameFor(x, y));
+        };
+        const holdThenRest = () => {
+          clearTimeout(holdTimer);
+          lastMove = Date.now();
+          holdTimer = setTimeout(() => smiling || show(rest()), HOLD);
+        };
         addEventListener("pointermove", (e) => {
-          if (e.pointerType !== "mouse") return;
-          preloadAll();
-          lastMove = Date.now();
-          if (!smiling && !forever) show(frameFor(e.clientX, e.clientY));
+          // Touch moves only while the finger is down (until a scroll takes over).
+          if (e.pointerType === "mouse" || e.buttons)
+            lookAt(e.clientX, e.clientY);
         });
-        addEventListener("pointerdown", (e) => {
-          preloadAll();
-          lastMove = Date.now();
-          if (!smiling && !forever) show(frameFor(e.clientX, e.clientY));
+        addEventListener("pointerdown", (e) => lookAt(e.clientX, e.clientY));
+        for (const type of ["pointerup", "pointercancel"])
+          addEventListener(
+            type,
+            (e) => e.pointerType !== "mouse" && holdThenRest(),
+          );
+        // Touch pointers "leave" right after every tap: only a mouse really leaves.
+        document.documentElement.addEventListener("pointerleave", (e) => {
+          if (e.pointerType === "mouse") show(rest());
         });
-        document.documentElement.addEventListener("pointerleave", () =>
-          show(rest()),
-        );
+        // Buttons pressed from the keyboard get a glance too.
+        for (const el of document.querySelectorAll(".corner .btn"))
+          el.addEventListener("click", (e) => {
+            if (e.detail) return; // a real pointer click: already looked there
+            const r = el.getBoundingClientRect();
+            lookAt(r.left + r.width / 2, r.top + r.height / 2);
+            holdThenRest();
+          });
 
         // Things worth smiling about.
         for (const el of document.querySelectorAll("[data-smile]")) {

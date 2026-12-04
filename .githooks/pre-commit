@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+# Fail fast if any staged file is not prettier-formatted. Fix with: just fmt
+files=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(html|css|js|md|yml|json)$')
+[ -z "$files" ] && exit 0
+echo "$files" | tr '\n' '\0' | xargs -0 npx --no-install prettier --check || {
+  printf "\n%s\n" "Formatting issues in staged files. Run 'just fmt', re-stage, and commit again."
+  exit 1
+}

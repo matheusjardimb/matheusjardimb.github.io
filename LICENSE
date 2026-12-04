@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2023 Matheus Jardim
+Copyright (c) 2023-2026 Matheus Jardim
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +19,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+The MIT license above covers the code only. Third-party material in this repository
+keeps its own license: the fonts in site/assets/fonts/ (Fraunces, Inter) are under
+the SIL Open Font License 1.1; see the OFL-*.txt files next to them. Photos and
+personal content are not covered; see README.md.

@@ -1,0 +1,10 @@
+# Link checker config: `just links` locally, .github/workflows/ci.yml in CI
+no_progress = true
+max_retries = 3
+
+# LinkedIn answers 999 to every non-browser client;
+# Udemy's bot protection answers 403 to CI runners
+exclude = [
+  "^https://www\\.linkedin\\.com/",
+  "^https://www\\.udemy\\.com/",
+]

@@ -9,7 +9,7 @@
     "lint:html": "html-validate site scripts/og-card.html"
   },
   "devDependencies": {
-    "html-validate": "11.27.0",
-    "prettier": "3.10.2"
+    "html-validate": "11.30.0",
+    "prettier": "3.10.3"
   }
 }
